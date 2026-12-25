@@ -1,86 +1,74 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Battle Room - FFM-P4X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}body{background:#0d1117;color:#fff;font-family:Rajdhani,sans-serif;font-weight:700;padding:10px}
-.card{background:#161b22;border:2px solid #00d4ff;border-radius:12px;padding:10px;margin-bottom:10px;font-size:13px}
-.card img{width:100%;height:110px;object-fit:cover;border-radius:8px}h2{color:#00d4ff;font-size:18px}
-.warn{color:#ffd700;text-align:center;margin-bottom:10px;font-size:13px}#timer{color:#00ff88;font-size:20px;text-align:center}
-#slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.slot{background:#161b22;border:2px solid #30363d;border-radius:8px;padding:6px;min-width:0;font-size:12px}
-.slot.short{border-color:#ff4757;background:#2a1217}
-.head{display:flex;align-items:center;gap:5px;color:#00d4ff;margin-bottom:3px;overflow:hidden;white-space:nowrap}
-.head img{width:22px;height:22px;border-radius:5px;object-fit:cover}
-.p{display:flex;justify-content:space-between;gap:3px;line-height:18px;cursor:pointer}.p span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tag{font-size:9px;flex-shrink:0;color:#00ff88}.tag.no{color:#ff4757}
-a{color:#00d4ff;display:inline-block;margin-bottom:8px}
-</style></head><body>
-<a href="view.html">← BACK</a><div id="info" class="card">Loading...</div>
-<div class="card"><div id="timer"></div></div>
-<div class="warn">Completing full players before match start is compulsory.</div>
-<div id="slots"></div>
+:root{--cyan:#00d9ff;--green:#00ff9d;--gold:#ffc857;--red:#ff5268;--bg:#080d16;--panel:#101a29;--line:#263a50}
+*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(ellipse at top,#12253a 0,#080d16 60%);color:#f4f8ff;font-family:Rajdhani,sans-serif;font-weight:700;padding:12px;min-height:100vh}
+a{color:var(--cyan);text-decoration:none;display:inline-block;margin-bottom:12px;font-family:Orbitron,sans-serif;font-size:11px}
+.wrap{max-width:760px;margin:auto}.card{background:linear-gradient(145deg,#142235,#0d1522);border:1px solid #2a4963;border-radius:15px;padding:12px;margin-bottom:12px;box-shadow:0 8px 24px #0005;overflow:hidden}
+#info img.banner{width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:10px;border:1px solid #31516d}
+h2{font-family:Orbitron,sans-serif;color:var(--cyan);font-size:clamp(15px,4vw,21px);margin:3px 0 8px;text-shadow:0 0 12px #00d9ff45}
+.meta{font-size:12px;line-height:1.8;color:#d1e0f1}.meta strong{color:#fff}.timer-card{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;padding:10px}
+#timer{font-family:Orbitron,sans-serif;color:var(--green);font-size:clamp(13px,4vw,20px);text-shadow:0 0 12px #00ff9d40}
+.warn{color:var(--gold);text-align:center;margin:8px 0 12px;font-size:12px;letter-spacing:.3px}
+.room-title{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 8px;font-family:Orbitron,sans-serif;font-size:12px;color:#bdeeff}.room-title span{color:var(--green)}
+#slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.slot{position:relative;min-width:0;background:linear-gradient(145deg,#142338,#0b1421);border:1px solid #31506a;border-radius:11px;padding:7px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff04}
+.slot.short{border-color:#713343;background:linear-gradient(145deg,#2a1723,#111522)}
+.slot-cover{position:absolute;inset:0;background-position:center;background-size:cover;opacity:.14;pointer-events:none}
+.slot-content{position:relative}
+.head{display:flex;align-items:center;gap:6px;color:#e8f9ff;margin-bottom:7px;min-height:28px;overflow:hidden}
+.head img.logo{width:27px;height:27px;border-radius:7px;object-fit:cover;border:1px solid var(--cyan);flex-shrink:0}
+.team-label{font-family:Orbitron,sans-serif;font-size:10px;color:var(--cyan);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot-no{font-family:Orbitron,sans-serif;color:var(--gold);font-size:10px;flex-shrink:0;background:#ffc85718;border:1px solid #ffc85750;padding:3px 5px;border-radius:5px}
+.players{display:flex;flex-direction:column;gap:4px}.p{display:flex;align-items:center;justify-content:space-between;gap:5px;line-height:17px;min-height:27px;background:#07111dba;border:1px solid #263c51;border-radius:6px;padding:4px 5px;cursor:pointer}
+.p.empty{border-style:dashed;color:#8297ad;cursor:default}.p span.name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}.tag{font-size:8px;flex-shrink:0;color:var(--green);letter-spacing:.2px}.tag.no{color:var(--red)}
+.invite{font-size:9px;font-family:Orbitron,sans-serif;font-weight:800;color:#07131d;background:linear-gradient(135deg,var(--cyan),#76efff);border:0;border-radius:5px;padding:4px 6px;cursor:pointer;flex-shrink:0}.invite:disabled{background:#334355;color:#91a1b2;cursor:default}
+.slot-foot{font-size:9px;color:var(--red);margin-top:5px;text-align:center}.empty-state{padding:24px;text-align:center;color:#8ca3bb;font-size:12px;border:1px dashed #2b4056;border-radius:10px}
+@media(min-width:620px){#slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.slot{padding:10px}.p span.name{font-size:12px}.team-label{font-size:12px}}
+@media(max-width:350px){body{padding:7px}#slots{gap:5px}.slot{padding:5px}.p{padding:3px}.p span.name{font-size:10px}.tag{font-size:7px}}
+</style></head><body><div class="wrap">
+<a href="view.html">← BACK TO TOURNAMENTS</a>
+<div id="info" class="card">Loading room...</div>
+<div class="card timer-card"><div id="timer">Checking match time…</div></div>
+<div class="warn">⚠ Complete all player slots before match start.</div>
+<div class="room-title"><div>ROOM LINEUP <span id="mode"></span></div><span id="slotCount"></span></div>
+<div id="slots"><div class="empty-state">Loading player lineup…</div></div>
+</div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-      apiKey: "AIzaSyDGLVLgX33dA3caK7wScbgN4BgE2NCjZx8",
-      authDomain: "ffm-p4xesportscommunity.firebaseapp.com",
-      projectId: "ffm-p4xesportscommunity",
-      storageBucket: "ffm-p4xesportscommunity.firebasestorage.app",
-      messagingSenderId: "796835743313",
-      appId: "1:796835743313:web:e4356f63c3d1d51b605a70"
-    };
-
-    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
-const id = new URLSearchParams(location.search).get('id'), $ = x => document.getElementById(x);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
-let match, entries = [], logos = {}, started = false;
-function info() {
-  const m = match, d = m.matchDateTime?.toDate();
-  const img = m.mapImage || m.bannerImage || m.imageUrl || m.image;
-  const fee = [m.feeType!=='coin' && '₹'+(m.entryFeeINR||0), m.feeType!=='inr' && (m.entryFeeCoin||0)+' Coins'].filter(Boolean).join(' OR ');
-  const p = m.prizePool||0, pr = (a,b) => '₹'+Math.floor(p*a)+'+'+Math.floor(p*b)+'💎';
-  $('info').innerHTML = (img ? `<img src="${esc(img)}">` : '') + `<h2>${esc(m.matchTitle || m.matchType)}</h2>
-    ${esc(m.matchType)} · 🗺️ ${esc(m.map)} · 📍 ${esc(m.venue||'Online')}<br>⏰ ${d ? d.toLocaleString('en-IN') : 'N/A'}<br>
-    💰 ${fee} · Prize ₹${p}<br>🥇 ${pr(.6,.25)} 🥈 ${pr(.3,.125)} 🥉 ${pr(.1,.06)}<br>👥 ${m.currentSlots||0}/${m.maxSlots||0}<br>${esc(m.description)}`;
-}
-async function slots() {
-  if (!match) return;
-  await Promise.all(entries.filter(e => e.teamId && !(e.teamId in logos)).map(async e => {
-    logos[e.teamId] = (await getDoc(doc(db,'teams',e.teamId))).data()?.teamLogo || ''; }));
-  const type = (match.matchType||'').toUpperCase(), size = type==='SQUAD'?4:type==='DUO'?2:1, solo = size===1;
-  let html = '';
-  for (let i = 0; i < Math.max(match.maxSlots||0, entries.length); i++) {
-    const e = entries[i], logo = e?.isTeamConnected && logos[e.teamId];
-    const short = e && e.players.length < size;
-    html += `<div class="slot ${short?'short':''}"><div class="head">${i+1}. ${logo ? `<img src="${esc(logo)}">` : ''}${e && !solo ? esc(e.teamName) : ''}</div>`;
-    for (let j = 0; j < size; j++) {
-      const p = e?.players[j];
-      if (!p) { html += `<div class="p"><span>${solo?'Empty':'Player '+(j+1)+': —'}</span></div>`; continue; }
-      const ok = p.userId && (solo || e.isTeamConnected);
-      html += `<div class="p" data-user="${ok ? esc(p.userId) : ''}"><span>${esc(p.name)}</span><span class="tag ${ok?'':'no'}">${ok?'✔ Verified':'Non-Verified'}</span></div>`;
-    }
-    html += (short ? '<div class="tag no">Players not full</div>' : '') + '</div>';
-  }
-  $('slots').innerHTML = html;
-}
-$('slots').onclick = ev => {
-  const row = ev.target.closest('[data-user]'); if (!row) return;
-  if (row.dataset.user) location.href = 'view-profile.html?uid=' + encodeURIComponent(row.dataset.user);
-  else alert('Non-verified player, profile not available.');
-};
-setInterval(() => {
-  const d = match?.matchDateTime?.toDate(); if (!d) return;
-  const s = Math.floor((d - Date.now())/1000);
-  $('timer').textContent = s <= 0 ? 'LIVE NOW' : `Starts in ${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;
-}, 1000);
-const fail = e => $('info').textContent = 'Room load error: ' + e.message;
-onAuthStateChanged(auth, user => {
-  if (!user || !id) return location.href = user ? 'view.html' : 'index.html';
-  if (started) return; started = true;
-  onSnapshot(doc(db,'matches',id), s => { if (!s.exists()) return fail(new Error('Match not found')); match = s.data(); info(); slots(); }, fail);
-  onSnapshot(query(collection(db,'battle_entries'), where('matchId','==',id)), s => {
-    entries = s.docs.map(d => d.data()).sort((a,b) => (a.timestamp?.seconds||0) - (b.timestamp?.seconds||0)); slots(); }, fail);
-});
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,onSnapshot,collection,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDGLVLgX33dA3caK7wScbgN4BgE2NCjZx8",authDomain:"ffm-p4xesportscommunity.firebaseapp.com",projectId:"ffm-p4xesportscommunity",storageBucket:"ffm-p4xesportscommunity.firebasestorage.app",messagingSenderId:"796835743313",appId:"1:796835743313:web:e4356f63c3d1d51b605a70"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),id=new URLSearchParams(location.search).get("id"),$=x=>document.getElementById(x);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let match,entries=[],teamCache={},started=false,currentUser=null;
+function info(){if(!match)return;const m=match,d=m.matchDateTime?.toDate?.(),img=m.mapImage||m.bannerImage||m.imageUrl||m.image;
+const fee=[m.feeType!=="coin"&&"₹"+(m.entryFeeINR||0),m.feeType!=="inr"&&(m.entryFeeCoin||0)+" Coins"].filter(Boolean).join(" OR ");
+const p=Number(m.prizePool||0),pr=(a,b)=>"₹"+Math.floor(p*a)+" + "+Math.floor(p*b)+" 💎";
+$("info").innerHTML=(img?`<img class="banner" src="${esc(img)}" alt="Tournament banner">`:"")+`<h2>${esc(m.matchTitle||m.matchType||"Battle Room")}</h2><div class="meta"><strong>${esc(m.matchType||"")}</strong> · 🗺️ ${esc(m.map||"N/A")} · 📍 ${esc(m.venue||"Online")}<br>⏰ ${d?esc(d.toLocaleString("en-IN")):"N/A"}<br>💰 ${esc(fee)} · Prize Pool ₹${esc(p)}<br>🥇 ${esc(pr(.6,.25))}　🥈 ${esc(pr(.3,.125))}　🥉 ${esc(pr(.1,.06))}<br>👥 ${esc(m.currentSlots||0)}/${esc(m.maxSlots||0)} booked<br>${esc(m.description||"")}</div>`;
+$("mode").textContent="· "+String(m.matchType||"SOLO").toUpperCase();}
+async function getTeamData(entry){if(!entry?.teamId)return null;if(teamCache[entry.teamId])return teamCache[entry.teamId];try{const s=await getDoc(doc(db,"teams",entry.teamId));teamCache[entry.teamId]=s.exists()?s.data():null;return teamCache[entry.teamId]}catch(e){console.warn("Team details load:",e);return null}}
+async function slots(){if(!match)return;const type=String(match.matchType||"SOLO").toUpperCase(),size=type==="SQUAD"?4:type==="DUO"?2:1;
+await Promise.all(entries.map(async e=>{if(e?.teamId)await getTeamData(e)}));
+const cap=Math.max(0,Number(match.maxSlots||0));$("slotCount").textContent=`${entries.length}/${cap} TEAMS`;
+if(!cap){$("slots").innerHTML='<div class="empty-state">No slots configured for this match.</div>';return}
+let html="";
+for(let i=0;i<cap;i++){const e=entries[i],t=e?.teamId?teamCache[e.teamId]:null;
+const teamMode=size>1,logo=(e?.isTeamConnected&& (e.teamLogo||t?.teamLogo))||"",cover=(e?.isTeamConnected&&(e.teamCover||t?.teamCover))||"",teamName=teamMode?(e?.teamName||t?.teamName||"Team "+(i+1)):"";
+const players=Array.isArray(e?.players)?e.players:[],short=!e||players.length<size||players.slice(0,size).some(p=>!p?.name);
+html+=`<article class="slot ${short?"short":""}">${cover?`<div class="slot-cover" style="background-image:url('${esc(cover)}')"></div>`:""}<div class="slot-content"><div class="head"><span class="slot-no">${i+1}</span>${logo?`<img class="logo" src="${esc(logo)}" alt="Team logo">`:""}${teamMode?`<span class="team-label">${esc(teamName)}</span>`:""}</div><div class="players">`;
+for(let j=0;j<size;j++){const p=players[j];if(!p){html+=`<div class="p empty"><span class="name">${size===1?"Empty Slot":"Player "+(j+1)+" · Empty"}</span>${e&&currentUser?.uid===e.userId?`<button class="invite" data-invite="${esc(e.userId)}" data-entry="${esc(e.entryId||"")}">INVITE</button>`:""}</div>`;continue}
+const uid=p.userId||p.uid||"",verified=!!uid;
+html+=`<div class="p" data-user="${esc(uid)}"><span class="name">${esc(p.name||"Player")}</span><span class="tag ${verified?"":"no"}">${verified?"✔ VERIFIED":"FF UID "+(p.uid?esc(p.uid):"—")}</span></div>`}
+html+=`</div>${short?'<div class="slot-foot">PLAYERS NOT FULL</div>':""}</div></article>`}
+$("slots").innerHTML=html}
+$("slots").onclick=ev=>{const row=ev.target.closest("[data-user]");if(row){if(row.dataset.user)location.href="view-profile.html?uid="+encodeURIComponent(row.dataset.user);else alert("Player profile is not linked to a website UID.");return}
+const invite=ev.target.closest("[data-invite]");if(invite){alert("Friend invite feature requires Firestore rules and an invitation acceptance handler. It is not enabled in this HTML-only update.");}};
+setInterval(()=>{const d=match?.matchDateTime?.toDate?.();if(!d)return;const s=Math.floor((d-Date.now())/1000);$("timer").textContent=s<=0?"⚡ LIVE NOW":`STARTS IN ${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`},1000);
+const fail=e=>{$("info").textContent="Room load error: "+(e?.message||e)};
+onAuthStateChanged(auth,user=>{if(!user||!id)return location.href=user?"view.html":"index.html";if(started)return;started=true;currentUser=user;
+onSnapshot(doc(db,"matches",id),s=>{if(!s.exists())return fail(new Error("Match not found"));match=s.data();info();slots()},fail);
+onSnapshot(query(collection(db,"battle_entries"),where("matchId","==",id)),s=>{entries=s.docs.map(d=>({...d.data(),entryId:d.id})).sort((a,b)=>(a.timestamp?.seconds||0)-(b.timestamp?.seconds||0));slots()},fail)});
 </script></body></html>
