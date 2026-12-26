@@ -827,6 +827,7 @@
   .navbar{gap:6px}.logo{flex:1 1 0;min-width:0;overflow:hidden}.logo img{flex-shrink:0}.logo h1{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .balance{width:96px;flex-shrink:0;padding:5px 6px;gap:4px}.balance-text{flex:1;min-width:0}.balance-amt{white-space:nowrap;overflow:hidden}
   @media(max-width:420px){.navbar{padding:8px}.nav-right{gap:5px}.logo h1{font-size:.8rem}.level-text{display:none}}
+  @media(max-width:420px){.logo{gap:4px}.logo img{width:24px;height:24px}.logo h1{font-size:.7rem;letter-spacing:0}}
   </style>
 </head>
 <body>
@@ -877,6 +878,7 @@
     <div class="logo">
       <img src="logo2.png" alt="P4X">
       <h1>Esports</h1>
+      <button type="button" onclick="openInvites()" aria-label="Mailbox" style="position:relative;flex-shrink:0;width:28px;height:28px;background:#0d1117;border:1px solid #00d4ff;border-radius:8px">📬<b id="inviteCount" style="position:absolute;top:-5px;right:-5px;background:#ff4757;color:#fff;font-size:9px;border-radius:8px;padding:0 4px">0</b></button>
     </div>
     <div class="nav-right">
       <div class="level-badge" onclick="openLevelModal()">
@@ -952,6 +954,8 @@
       <h2>WELCOME BACK, <span id="userNameBanner" style="color: #00d4ff;">CHAMPION</span></h2>
       <p>⚡ SYSTEM ONLINE // READY TO DOMINATE</p>
     </div>
+
+    <div id="inviteBox" style="display:none;position:fixed;inset:0;background:#000d;z-index:3000;padding:80px 20px;overflow-y:auto"></div>
 
     <div class="stats">
       <div class="stat-card" onclick="handleStatClick('kills')">
@@ -1106,7 +1110,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getDocs, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getDocs, addDoc, serverTimestamp, runTransaction, arrayRemove, arrayUnion, writeBatch, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDGLVLgX33dA3caK7wScbgN4BgE2NCjZx8",
@@ -1265,6 +1269,87 @@ if (cachedUser) {
         list.push(userId ? {name, uid, userId} : {name, uid});
       }
       return list;
+    }
+
+    const dropInvite = code => updateDoc(doc(db,'users',currentUser.uid), {teamInvites: arrayRemove(code)});
+    const mailCount = () => (userData?.teamInvites?.length || 0) + (userData?.friendRequests?.length || 0);
+    const btnCss = 'padding:9px 14px;margin:8px 8px 0 0;border-radius:8px;border:1px solid #00d4ff;background:#0d1117;color:#fff;font-weight:bold';
+    window.openInvites = async function() {
+      const box = $('inviteBox'); box.style.display = 'block'; box.textContent = 'Loading...';
+      const get = async (c,i) => (await getDoc(doc(db,c,i))).data();
+      const add = (parent, text, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.cssText = btnCss;
+        b.onclick = async () => { b.disabled = true; try { await fn(); } catch(e) { alert(e.message); b.disabled = false; } }; parent.appendChild(b); };
+      const mails = [];
+      for (const code of userData?.teamInvites || []) {
+        if (code.startsWith('T|')) {
+          const [, matchId, , from] = code.split('|'), m = await get('matches', matchId);
+          mails.push({from, title: '🎮 Tournament invite: ' + (m ? (m.matchTitle || m.matchType) + ' - ' + (m.map || '') : 'Match not available'),
+            yes: m && (() => acceptInvite(code)), no: () => dropInvite(code)});
+        } else {
+          const t = await get('teams', code);
+          mails.push({from: t?.ownerUid, title: '👥 Team invite: ' + (t?.teamName || 'Team deleted'), yes: t && (() => acceptTeam(code)), no: () => dropInvite(code)});
+        }
+      }
+      for (const u of userData?.friendRequests || []) mails.push({from: u, title: '🤝 Friend request', yes: () => answerFriend(u, true), no: () => answerFriend(u, false)});
+      const senders = await Promise.all(mails.map(m => m.from ? get('users', m.from) : null));
+      box.textContent = '';
+      mails.forEach((mail, i) => {
+        const d = document.createElement('div'); d.style.cssText = 'background:#161b22;border:1px solid #30363d;padding:12px;border-radius:12px;margin-bottom:10px';
+        d.textContent = mail.title;
+        if (mail.from) { const a = document.createElement('a'); a.textContent = 'From: ' + (senders[i]?.name || 'Player'); a.href = 'view-profile.html?uid=' + encodeURIComponent(mail.from); a.style.cssText = 'display:block;color:#00d4ff;margin-top:4px'; d.appendChild(a); }
+        if (mail.yes) add(d, '✓ ACCEPT', async () => { await mail.yes(); d.remove(); });
+        add(d, '✕ REJECT', async () => { await mail.no(); d.remove(); });
+        box.appendChild(d);
+      });
+      if (!mails.length) box.textContent = 'Mailbox khali hai';
+      box.appendChild(document.createElement('br'));
+      add(box, 'CLOSE', () => box.style.display = 'none');
+    };
+    async function answerFriend(u, yes) {
+      const me = currentUser.uid, batch = writeBatch(db);
+      batch.update(doc(db,'users',me), yes ? {friends: arrayUnion(u), friendRequests: arrayRemove(u)} : {friendRequests: arrayRemove(u)});
+      batch.update(doc(db,'users',u), yes ? {friends: arrayUnion(me), sentRequests: arrayRemove(me)} : {sentRequests: arrayRemove(me)});
+      await batch.commit();
+    }
+    async function acceptTeam(teamId) {
+      const me = currentUser.uid, userRef = doc(db,'users',me), memberRef = doc(db,'teamMembers',me), teamRef = doc(db,'teams',teamId);
+      if ((await getDoc(userRef)).data().teamId) throw new Error('Pehle se kisi team mein ho');
+      if ((await getDoc(memberRef)).exists()) await deleteDoc(memberRef);
+      await runTransaction(db, async tx => {
+        const t = (await tx.get(teamRef)).data(); if (!t) throw new Error('Team not found');
+        const uids = t.memberUids || []; if (uids.length >= 5) throw new Error('Team full hai');
+        const position = [1,2,3,4,5].find(p => !(t.memberPositions || []).includes(p)) || 1;
+        tx.set(memberRef, {uid: me, teamId, role: 'Default', position, joinedAt: serverTimestamp()});
+        tx.update(userRef, {teamId, teamInvites: arrayRemove(teamId)});
+        tx.update(teamRef, {memberUids: arrayUnion(me), memberCount: uids.length + 1, memberPositions: arrayUnion(position), approvedUids: arrayRemove(me)});
+      });
+    }
+    async function acceptInvite(code) {
+      const [, matchId, hostId] = code.split('|'), me = currentUser.uid;
+      const match = (await getDoc(doc(db,'matches',matchId))).data();
+      if (!match || match.status !== 'upcoming') throw new Error('Match band ho gaya hai');
+      if (!hostId) { // solo: friend books own paid slot
+        await dropInvite(code); $('inviteBox').style.display = 'none';
+        return openJoinModal(matchId);
+      }
+      const all = (await getDocs(query(collection(db,'battle_entries'), where('matchId','==',matchId)))).docs;
+      const host = all.find(d => d.id === hostId)?.data();
+      if (!host) throw new Error('Ye slot cancel ho chuka hai');
+      if (all.some(d => d.id === me+'_'+matchId || d.data().players.some(p => p.userId === me))) throw new Error('Aap is match mein pehle se ho');
+      const size = (match.matchType||'').toUpperCase() === 'DUO' ? 2 : 4;
+      const filled = all.filter(d => d.id === hostId || d.data().teamId === 'join:'+hostId).reduce((n,d) => n + d.data().players.length, 0);
+      if (filled >= size) throw new Error('Team slot full hai');
+      const uid = userData.ffuid || (prompt('Apna FF UID daalo') || '').trim();
+      const phone = (prompt('Apna 10 digit WhatsApp number daalo') || '').trim();
+      if (!uid || phone.length < 10) throw new Error('FF UID aur WhatsApp number zaroori hai');
+      await setDoc(doc(db,'battle_entries', me+'_'+matchId), {
+        userId: me, userName: userData.name || 'Player', userEmail: currentUser.email,
+        matchId, matchTitle: host.matchTitle, teamName: host.teamName, whatsapp: phone,
+        paymentMethod: 'invite', amountPaid: 0, players: [{name: userData.name || 'Player', uid, userId: me}],
+        referralCode: '', status: 'confirmed', timestamp: serverTimestamp(), isTeamConnected: false, teamId: 'join:'+hostId
+      });
+      await dropInvite(code);
+      location.href = 'battle-room.html?id=' + matchId;
     }
 
     window.toggleDropdown = function() {
@@ -1435,6 +1520,7 @@ if (cachedUser) {
         if (docSnap.exists()) {
           const data = docSnap.data();
           userData = data;
+          $('inviteCount').textContent = mailCount();
           const displayName = data.name || user.displayName || user.email.split('@')[0] || 'Player';
           document.getElementById('userName').textContent = displayName;
           document.getElementById('userNameBanner').textContent = displayName.toUpperCase();
@@ -1985,6 +2071,8 @@ if (joined) {
 
           // Refund + delete entry + reduce slot count
           await runTransaction(db, async (tx) => {
+            // invited players did not take a paid slot: just remove their entry
+            if (String(entryData.teamId||'').startsWith('join:')) return tx.delete(entryDoc.ref);
             const userRef = doc(db,'users',currentUser.uid), matchRef = doc(db,'matches',matchId);
             const u = (await tx.get(userRef)).data(), m = (await tx.get(matchRef)).data();
             // old coin entries cannot be refunded by the player under current rules

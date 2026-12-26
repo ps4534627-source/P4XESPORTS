@@ -1,74 +1,219 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Battle Room - FFM-P4X</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--cyan:#00d9ff;--green:#00ff9d;--gold:#ffc857;--red:#ff5268;--bg:#080d16;--panel:#101a29;--line:#263a50}
-*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(ellipse at top,#12253a 0,#080d16 60%);color:#f4f8ff;font-family:Rajdhani,sans-serif;font-weight:700;padding:12px;min-height:100vh}
-a{color:var(--cyan);text-decoration:none;display:inline-block;margin-bottom:12px;font-family:Orbitron,sans-serif;font-size:11px}
-.wrap{max-width:760px;margin:auto}.card{background:linear-gradient(145deg,#142235,#0d1522);border:1px solid #2a4963;border-radius:15px;padding:12px;margin-bottom:12px;box-shadow:0 8px 24px #0005;overflow:hidden}
-#info img.banner{width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:10px;border:1px solid #31516d}
-h2{font-family:Orbitron,sans-serif;color:var(--cyan);font-size:clamp(15px,4vw,21px);margin:3px 0 8px;text-shadow:0 0 12px #00d9ff45}
-.meta{font-size:12px;line-height:1.8;color:#d1e0f1}.meta strong{color:#fff}.timer-card{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;padding:10px}
-#timer{font-family:Orbitron,sans-serif;color:var(--green);font-size:clamp(13px,4vw,20px);text-shadow:0 0 12px #00ff9d40}
-.warn{color:var(--gold);text-align:center;margin:8px 0 12px;font-size:12px;letter-spacing:.3px}
-.room-title{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 8px;font-family:Orbitron,sans-serif;font-size:12px;color:#bdeeff}.room-title span{color:var(--green)}
-#slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.slot{position:relative;min-width:0;background:linear-gradient(145deg,#142338,#0b1421);border:1px solid #31506a;border-radius:11px;padding:7px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff04}
-.slot.short{border-color:#713343;background:linear-gradient(145deg,#2a1723,#111522)}
-.slot-cover{position:absolute;inset:0;background-position:center;background-size:cover;opacity:.14;pointer-events:none}
-.slot-content{position:relative}
-.head{display:flex;align-items:center;gap:6px;color:#e8f9ff;margin-bottom:7px;min-height:28px;overflow:hidden}
-.head img.logo{width:27px;height:27px;border-radius:7px;object-fit:cover;border:1px solid var(--cyan);flex-shrink:0}
-.team-label{font-family:Orbitron,sans-serif;font-size:10px;color:var(--cyan);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.slot-no{font-family:Orbitron,sans-serif;color:var(--gold);font-size:10px;flex-shrink:0;background:#ffc85718;border:1px solid #ffc85750;padding:3px 5px;border-radius:5px}
-.players{display:flex;flex-direction:column;gap:4px}.p{display:flex;align-items:center;justify-content:space-between;gap:5px;line-height:17px;min-height:27px;background:#07111dba;border:1px solid #263c51;border-radius:6px;padding:4px 5px;cursor:pointer}
-.p.empty{border-style:dashed;color:#8297ad;cursor:default}.p span.name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}.tag{font-size:8px;flex-shrink:0;color:var(--green);letter-spacing:.2px}.tag.no{color:var(--red)}
-.invite{font-size:9px;font-family:Orbitron,sans-serif;font-weight:800;color:#07131d;background:linear-gradient(135deg,var(--cyan),#76efff);border:0;border-radius:5px;padding:4px 6px;cursor:pointer;flex-shrink:0}.invite:disabled{background:#334355;color:#91a1b2;cursor:default}
-.slot-foot{font-size:9px;color:var(--red);margin-top:5px;text-align:center}.empty-state{padding:24px;text-align:center;color:#8ca3bb;font-size:12px;border:1px dashed #2b4056;border-radius:10px}
-@media(min-width:620px){#slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.slot{padding:10px}.p span.name{font-size:12px}.team-label{font-size:12px}}
-@media(max-width:350px){body{padding:7px}#slots{gap:5px}.slot{padding:5px}.p{padding:3px}.p span.name{font-size:10px}.tag{font-size:7px}}
-</style></head><body><div class="wrap">
-<a href="view.html">← BACK TO TOURNAMENTS</a>
-<div id="info" class="card">Loading room...</div>
-<div class="card timer-card"><div id="timer">Checking match time…</div></div>
-<div class="warn">⚠ Complete all player slots before match start.</div>
-<div class="room-title"><div>ROOM LINEUP <span id="mode"></span></div><span id="slotCount"></span></div>
-<div id="slots"><div class="empty-state">Loading player lineup…</div></div>
-</div>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0d1117;color:#fff;font-family:Rajdhani,sans-serif;font-weight:700;padding:10px}
+.card{background:#161b22;border:2px solid #00d4ff;border-radius:12px;padding:10px;margin-bottom:10px;font-size:13px}
+.card img{width:100%;height:110px;object-fit:cover;border-radius:8px}h2{color:#00d4ff;font-size:18px}
+.warn{color:#ffd700;text-align:center;margin-bottom:10px;font-size:13px}#timer{color:#00ff88;font-size:20px;text-align:center}
+#slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{display:flex;background:#161b22;border:1px solid #3a4250;border-radius:4px;min-width:0;font-size:12px}
+.slot.short{border-color:#ff4757;background:#2a1217}
+.num{width:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#242c38;color:#ffd700;font-size:15px}
+.body{flex:1;min-width:0;padding:2px}
+.head{display:flex;align-items:center;gap:4px;color:#00d4ff;overflow:hidden;white-space:nowrap;padding:1px 3px}
+.head img{width:18px;height:18px;border-radius:4px;object-fit:cover}
+.p{display:flex;align-items:center;justify-content:space-between;gap:3px;height:26px;margin:2px 0;padding:0 4px;background:#0d1117;border-radius:3px;cursor:pointer}
+.p span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.p.plus{justify-content:center;color:#8b949e;font-size:18px}
+.tag{font-size:9px;flex-shrink:0;color:#00ff88}.tag.no{color:#ff4757}
+#pick{display:none;position:fixed;inset:0;background:#000c;padding:60px 20px;overflow-y:auto}
+#pick button{display:block;width:100%;padding:12px;margin-bottom:8px;background:#161b22;color:#fff;border:1px solid #00d4ff;border-radius:8px;font:inherit}
+a{color:#00d4ff;display:inline-block;margin-bottom:8px}
+.badge{width:24px!important;height:24px!important;flex-shrink:0;animation:shine 1.8s ease-in-out infinite}
+@keyframes shine{50%{filter:drop-shadow(0 0 7px #ffd700) brightness(1.3);transform:scale(1.12)}}
+.slot.vteam{border:2px solid #d4a017;background:linear-gradient(110deg,#161b22 35%,#4a3a0c 50%,#161b22 65%);background-size:250% 100%;animation:gold 3s linear infinite}
+.slot.vteam.short{border-color:#ff4757}@keyframes gold{from{background-position:100% 0}to{background-position:-150% 0}}
+.vt{color:#00ff88;font-size:10px}.p[data-user]{flex-wrap:wrap;align-content:center;height:34px;line-height:14px;column-gap:6px;justify-content:flex-start}
+.p[data-user] span.nm{flex:0 0 calc(100% - 22px)}.p[data-user] .dots{order:1}.p[data-user] .role,.p[data-user] .tag{order:2;line-height:11px}
+.p.plus{height:34px}
+.role{font-size:9px;color:#00d4ff;flex-shrink:0}.dots{padding:0 5px;color:#8b949e;font-size:15px}.p span.nm{flex:1}
+#pick input{width:100%;padding:10px;margin-bottom:8px;background:#0d1117;color:#fff;border:1px solid #00d4ff;border-radius:8px}
+#pick .row{display:flex;gap:6px;align-items:center;margin-bottom:8px}#pick .row span{flex:1}#pick .row button{width:auto;margin:0;padding:8px}
+</style></head><body>
+<a href="view.html">← BACK</a><div id="info" class="card">Loading...</div>
+<div class="card"><div id="timer"></div></div>
+<div class="warn">Completing full players before match start is compulsory.</div>
+<div id="slots"></div>
+<div id="pick"></div>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,onSnapshot,collection,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDGLVLgX33dA3caK7wScbgN4BgE2NCjZx8",authDomain:"ffm-p4xesportscommunity.firebaseapp.com",projectId:"ffm-p4xesportscommunity",storageBucket:"ffm-p4xesportscommunity.firebasestorage.app",messagingSenderId:"796835743313",appId:"1:796835743313:web:e4356f63c3d1d51b605a70"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),id=new URLSearchParams(location.search).get("id"),$=x=>document.getElementById(x);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let match,entries=[],teamCache={},started=false,currentUser=null;
-function info(){if(!match)return;const m=match,d=m.matchDateTime?.toDate?.(),img=m.mapImage||m.bannerImage||m.imageUrl||m.image;
-const fee=[m.feeType!=="coin"&&"₹"+(m.entryFeeINR||0),m.feeType!=="inr"&&(m.entryFeeCoin||0)+" Coins"].filter(Boolean).join(" OR ");
-const p=Number(m.prizePool||0),pr=(a,b)=>"₹"+Math.floor(p*a)+" + "+Math.floor(p*b)+" 💎";
-$("info").innerHTML=(img?`<img class="banner" src="${esc(img)}" alt="Tournament banner">`:"")+`<h2>${esc(m.matchTitle||m.matchType||"Battle Room")}</h2><div class="meta"><strong>${esc(m.matchType||"")}</strong> · 🗺️ ${esc(m.map||"N/A")} · 📍 ${esc(m.venue||"Online")}<br>⏰ ${d?esc(d.toLocaleString("en-IN")):"N/A"}<br>💰 ${esc(fee)} · Prize Pool ₹${esc(p)}<br>🥇 ${esc(pr(.6,.25))}　🥈 ${esc(pr(.3,.125))}　🥉 ${esc(pr(.1,.06))}<br>👥 ${esc(m.currentSlots||0)}/${esc(m.maxSlots||0)} booked<br>${esc(m.description||"")}</div>`;
-$("mode").textContent="· "+String(m.matchType||"SOLO").toUpperCase();}
-async function getTeamData(entry){if(!entry?.teamId)return null;if(teamCache[entry.teamId])return teamCache[entry.teamId];try{const s=await getDoc(doc(db,"teams",entry.teamId));teamCache[entry.teamId]=s.exists()?s.data():null;return teamCache[entry.teamId]}catch(e){console.warn("Team details load:",e);return null}}
-async function slots(){if(!match)return;const type=String(match.matchType||"SOLO").toUpperCase(),size=type==="SQUAD"?4:type==="DUO"?2:1;
-await Promise.all(entries.map(async e=>{if(e?.teamId)await getTeamData(e)}));
-const cap=Math.max(0,Number(match.maxSlots||0));$("slotCount").textContent=`${entries.length}/${cap} TEAMS`;
-if(!cap){$("slots").innerHTML='<div class="empty-state">No slots configured for this match.</div>';return}
-let html="";
-for(let i=0;i<cap;i++){const e=entries[i],t=e?.teamId?teamCache[e.teamId]:null;
-const teamMode=size>1,logo=(e?.isTeamConnected&& (e.teamLogo||t?.teamLogo))||"",cover=(e?.isTeamConnected&&(e.teamCover||t?.teamCover))||"",teamName=teamMode?(e?.teamName||t?.teamName||"Team "+(i+1)):"";
-const players=Array.isArray(e?.players)?e.players:[],short=!e||players.length<size||players.slice(0,size).some(p=>!p?.name);
-html+=`<article class="slot ${short?"short":""}">${cover?`<div class="slot-cover" style="background-image:url('${esc(cover)}')"></div>`:""}<div class="slot-content"><div class="head"><span class="slot-no">${i+1}</span>${logo?`<img class="logo" src="${esc(logo)}" alt="Team logo">`:""}${teamMode?`<span class="team-label">${esc(teamName)}</span>`:""}</div><div class="players">`;
-for(let j=0;j<size;j++){const p=players[j];if(!p){html+=`<div class="p empty"><span class="name">${size===1?"Empty Slot":"Player "+(j+1)+" · Empty"}</span>${e&&currentUser?.uid===e.userId?`<button class="invite" data-invite="${esc(e.userId)}" data-entry="${esc(e.entryId||"")}">INVITE</button>`:""}</div>`;continue}
-const uid=p.userId||p.uid||"",verified=!!uid;
-html+=`<div class="p" data-user="${esc(uid)}"><span class="name">${esc(p.name||"Player")}</span><span class="tag ${verified?"":"no"}">${verified?"✔ VERIFIED":"FF UID "+(p.uid?esc(p.uid):"—")}</span></div>`}
-html+=`</div>${short?'<div class="slot-foot">PLAYERS NOT FULL</div>':""}</div></article>`}
-$("slots").innerHTML=html}
-$("slots").onclick=ev=>{const row=ev.target.closest("[data-user]");if(row){if(row.dataset.user)location.href="view-profile.html?uid="+encodeURIComponent(row.dataset.user);else alert("Player profile is not linked to a website UID.");return}
-const invite=ev.target.closest("[data-invite]");if(invite){alert("Friend invite feature requires Firestore rules and an invitation acceptance handler. It is not enabled in this HTML-only update.");}};
-setInterval(()=>{const d=match?.matchDateTime?.toDate?.();if(!d)return;const s=Math.floor((d-Date.now())/1000);$("timer").textContent=s<=0?"⚡ LIVE NOW":`STARTS IN ${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`},1000);
-const fail=e=>{$("info").textContent="Room load error: "+(e?.message||e)};
-onAuthStateChanged(auth,user=>{if(!user||!id)return location.href=user?"view.html":"index.html";if(started)return;started=true;currentUser=user;
-onSnapshot(doc(db,"matches",id),s=>{if(!s.exists())return fail(new Error("Match not found"));match=s.data();info();slots()},fail);
-onSnapshot(query(collection(db,"battle_entries"),where("matchId","==",id)),s=>{entries=s.docs.map(d=>({...d.data(),entryId:d.id})).sort((a,b)=>(a.timestamp?.seconds||0)-(b.timestamp?.seconds||0));slots()},fail)});
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, getDocs, updateDoc, arrayUnion, arrayRemove, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+      apiKey: "AIzaSyDGLVLgX33dA3caK7wScbgN4BgE2NCjZx8",
+      authDomain: "ffm-p4xesportscommunity.firebaseapp.com",
+      projectId: "ffm-p4xesportscommunity",
+      storageBucket: "ffm-p4xesportscommunity.firebasestorage.app",
+      messagingSenderId: "796835743313",
+      appId: "1:796835743313:web:e4356f63c3d1d51b605a70"
+    };
+
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const id = new URLSearchParams(location.search).get('id'), $ = x => document.getElementById(x);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+let match, entries = [], started = false, me, rows = [];
+const teams = {}, members = {}, prof = {}, mem = {}, seen = new Set();
+function watch(key, ref, fn) { if (seen.has(key)) return; seen.add(key); onSnapshot(ref, s => { fn(s); slots(); }, e => console.error(key, e)); }
+function watchUser(u) {
+  watch('u'+u, doc(db,'users',u), s => prof[u] = s.data());
+  watch('m'+u, doc(db,'teamMembers',u), s => { mem[u] = s.data(); if (mem[u]?.teamId) watchTeam(mem[u].teamId); });
+}
+function watchTeam(t) {
+  watch('t'+t, doc(db,'teams',t), s => teams[t] = s.data());
+  watch('l'+t, query(collection(db,'teamMembers'), where('teamId','==',t)), s => members[t] = s.docs.map(d => d.data()));
+}
+const leaderOf = e => e.isTeamConnected ? teams[e.teamId]?.ownerUid : (e.roomLeader || e.userId);
+function subOf(e) {
+  if (e.sub !== undefined) return e.sub;
+  const m = e.isTeamConnected && (members[e.teamId]||[]).find(m => m.position === 5);
+  if (!m || e.players.some(p => p.userId === m.uid)) return null;
+  watchUser(m.uid);
+  return {name: prof[m.uid]?.name || 'Player', uid: prof[m.uid]?.ffuid || '', userId: m.uid};
+}
+function roleOf(u) { const m = mem[u]; return !m ? '' : teams[m.teamId]?.ownerUid === u ? 'IGL' : (m.role || 'Default'); }
+function info() {
+  const m = match, d = m.matchDateTime?.toDate();
+  const img = m.mapImage || m.bannerImage || m.imageUrl || m.image;
+  const fee = [m.feeType!=='coin' && '₹'+(m.entryFeeINR||0), m.feeType!=='inr' && (m.entryFeeCoin||0)+' Coins'].filter(Boolean).join(' OR ');
+  const p = m.prizePool||0, pr = (a,b) => '₹'+Math.floor(p*a)+'+'+Math.floor(p*b)+'💎';
+  $('info').innerHTML = (img ? `<img src="${esc(img)}">` : '') + `<h2>${esc(m.matchTitle || m.matchType)}</h2>
+    ${esc(m.matchType)} · 🗺️ ${esc(m.map)} · 📍 ${esc(m.venue||'Online')}<br>⏰ ${d ? d.toLocaleString('en-IN') : 'N/A'}<br>
+    💰 ${fee} · Prize ₹${p}<br>🥇 ${pr(.6,.25)} 🥈 ${pr(.3,.125)} 🥉 ${pr(.1,.06)}<br>👥 ${m.currentSlots||0}/${m.maxSlots||0}<br>${esc(m.description)}`;
+}
+function slots() {
+  if (!match) return;
+  const type = (match.matchType||'').trim().toUpperCase(), size = type==='SQUAD'?4:type==='DUO'?2:1, solo = size===1;
+  const isJoin = e => String(e.teamId||'').startsWith('join:');
+  // invited friends are stored as their own free entry and shown inside the host's slot
+  rows = entries.filter(e => !isJoin(e)).map(e => {
+    const extra = entries.filter(x => x.teamId === 'join:'+e.id).flatMap(x => x.players.map(p => ({...p, joined: x.id})));
+    return {...e, all: [...e.players, ...extra].slice(0, size)};
+  });
+  let html = '';
+  for (let i = 0; i < Math.max(match.maxSlots||0, rows.length); i++) {
+    const e = rows[i], team = e?.isTeamConnected && !solo;
+    if (e?.isTeamConnected) watchTeam(e.teamId);
+    html += `<div class="slot ${team?'vteam':''} ${e && e.all.length < size ? 'short' : ''}"><div class="num">${i+1}</div><div class="body">`;
+    if (e && !solo) html += `<div class="head">${team ? `<img class="badge" src="data:image/png;base64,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">` : ''}${team && teams[e.teamId]?.teamLogo ? `<img src="${esc(teams[e.teamId].teamLogo)}">` : ''}<div>${esc(e.teamName)}${team ? '<div class="vt">Verified Team</div>' : ''}</div></div>`;
+    for (let j = 0; j < size; j++) {
+      const p = e?.all[j];
+      if (!p) { html += `<div class="p plus" data-row="${i}">+</div>`; continue; }
+      if (p.userId) watchUser(p.userId);
+      // verified only for a real account that was actually connected
+      const ok = !!(p.userId && prof[p.userId] && (p.joined || (solo ? p.userId === e.userId : e.isTeamConnected)));
+      const lead = p.userId && p.userId === leaderOf(e);
+      html += `<div class="p" data-user="${ok ? esc(p.userId) : ''}"><span class="nm">${lead?'👑 ':''}${esc(p.name)}</span><span class="role">${esc(p.userId ? roleOf(p.userId) : '')}</span><span class="tag ${ok?'':'no'}">${ok?'✔ Verified':'Non-Verified'}</span><b class="dots" data-menu="${i},${j}">⋮</b></div>`;
+    }
+    if (e && e.all.length < size) html += '<div class="tag no">Players not full</div>';
+    html += '</div></div>';
+  }
+  $('slots').innerHTML = html;
+}
+const inside = e => e.userId === me || leaderOf(e) === me || e.all.some(p => p.userId === me);
+const show = html => { $('pick').innerHTML = html + '<button data-act="close">CLOSE</button>'; $('pick').style.display = 'block'; };
+const btn = (act, label, arg='') => `<button data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
+let code = '', tab = 'friends', menu;
+function openMenu(i, j) {
+  const e = rows[i];
+  if (leaderOf(e) !== me) return alert('Sirf is slot ka leader ye kar sakta hai');
+  const p = e.all[j];
+  menu = {id: e.id, p};
+  const self = p.userId === me, sub = subOf(e);
+  const canLead = p.userId && !self && (!e.isTeamConnected || (members[e.teamId]||[]).some(m => m.uid === p.userId));
+  show(`<h2>${esc(p.name)}</h2>` + (canLead ? btn('lead','👑 Make Leader') : '') +
+    btn('sub', sub ? `🔄 Replace with 5th player (${esc(sub.name)})` : '🔄 Move to 5th position') +
+    (sub && e.all.length < e.size ? btn('bring', `➕ Add 5th player (${esc(sub.name)})`) : '') +
+    (self ? '' : btn('kick','🗑️ Kick Player')));
+}
+async function act(what) {
+  // the room is live: find the same slot and player again before writing
+  const e = rows.find(r => r.id === menu.id), p = menu.p;
+  const j = e ? e.all.findIndex(x => x.userId === p.userId && x.name === p.name && x.uid === p.uid) : -1;
+  if (j < 0) throw new Error('Slot badal gaya hai, dobara try karo');
+  const ref = doc(db,'battle_entries',e.id), batch = writeBatch(db);
+  if (leaderOf(e) !== me) throw new Error('Aap ab leader nahi ho');
+  if (what === 'lead') {
+    if (e.isTeamConnected) { batch.update(doc(db,'teams',e.teamId), {ownerUid: p.userId}); batch.update(doc(db,'teamMembers',me), {role: 'Default'}); }
+    else batch.update(ref, {roomLeader: p.userId});
+  } else {
+    const main = e.players.slice(); let sub = subOf(e);
+    if (what === 'bring') { main.push(sub); sub = null; }
+    else {
+      const k = p.joined ? main.length : j;
+      if (!p.joined) main.splice(k, 1);
+      if (what === 'sub') { const {joined, ...clean} = p; if (sub) main.splice(k, 0, sub); sub = clean; }
+      if (p.joined) batch.delete(doc(db,'battle_entries',p.joined));
+    }
+    batch.update(ref, {players: main, sub});
+  }
+  await batch.commit();
+}
+const userRow = (u, d, buttons) => `<div class="row"><span data-act="profile" data-arg="${esc(u)}">${esc(d?.name || 'Player')}</span>${buttons}</div>`;
+async function friends(term = '') {
+  const data = (await getDoc(doc(db,'users',me))).data() || {};
+  const fr = data.friends || [], req = data.friendRequests || [], sent = data.sentRequests || [];
+  let list = [];
+  if (tab === 'search') {
+    if (term) list = (await getDocs(collection(db,'users'))).docs.filter(d => d.id !== me && `${d.data().name||''} ${d.data().username||''}`.toLowerCase().includes(term.toLowerCase())).slice(0,10).map(d => [d.id, d.data()]);
+  } else list = await Promise.all((tab === 'friends' ? fr : req).map(async u => [u, (await getDoc(doc(db,'users',u))).data()]));
+  const taken = u => rows.some(r => r.userId === u || r.all.some(p => p.userId === u));
+  const html = list.map(([u,d]) => userRow(u, d,
+    req.includes(u) ? btn('accept','✓ Accept',u) + btn('reject','✕',u)
+    : fr.includes(u) ? (taken(u) ? 'In match' : code ? btn('invite','INVITE',u) : 'Friend')
+    : sent.includes(u) ? 'Sent' : btn('add','+ ADD',u))).join('');
+  show(`<div class="row">${btn('tab','SEARCH','search')}${btn('tab','FRIENDS','friends')}${btn('tab',`REQUESTS (${req.length})`,'requests')}</div>` +
+    (code ? '' : '<p class="warn">Invite sirf apne slot se bhej sakte ho</p>') +
+    (tab === 'search' ? `<input id="q" placeholder="Search player" value="${esc(term)}">${btn('find','🔍 SEARCH')}` : '') +
+    (html || '<p class="warn">Koi player nahi</p>'));
+}
+function openFriends(i) {
+  const solo = !['SQUAD','DUO'].includes((match.matchType||'').trim().toUpperCase()), row = rows[i], mine = rows.find(inside);
+  const allowed = mine && (solo ? !row : row === mine);
+  code = allowed ? `T|${id}|${solo ? '' : mine.id}|${me}` : '';
+  tab = 'friends';
+  return friends();
+}
+$('pick').onclick = async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const what = b.dataset.act, u = b.dataset.arg;
+  try {
+    if (what === 'close') $('pick').style.display = 'none';
+    else if (what === 'profile') location.href = 'view-profile.html?uid=' + encodeURIComponent(u);
+    else if (what === 'tab') { tab = u; await friends(); }
+    else if (what === 'find') await friends($('q').value.trim());
+    else if (what === 'invite') { await updateDoc(doc(db,'users',u), {teamInvites: arrayUnion(code)}); b.textContent = 'SENT'; b.disabled = true; }
+    else if (['add','accept','reject'].includes(what)) {
+      const batch = writeBatch(db), mine = doc(db,'users',me), other = doc(db,'users',u);
+      if (what === 'add') { batch.update(mine, {sentRequests: arrayUnion(u)}); batch.update(other, {friendRequests: arrayUnion(me)}); }
+      else {
+        batch.update(mine, what === 'accept' ? {friends: arrayUnion(u), friendRequests: arrayRemove(u)} : {friendRequests: arrayRemove(u)});
+        batch.update(other, what === 'accept' ? {friends: arrayUnion(me), sentRequests: arrayRemove(me)} : {sentRequests: arrayRemove(me)});
+      }
+      await batch.commit(); await friends($('q')?.value || '');
+    }
+    else { await act(what); $('pick').style.display = 'none'; }
+  } catch (e) { alert('Failed: ' + e.message); }
+};
+$('slots').onclick = ev => {
+  const dots = ev.target.closest('[data-menu]');
+  if (dots) { const [i,j] = dots.dataset.menu.split(',').map(Number); rows[i].size = ['SQUAD'].includes(match.matchType.trim().toUpperCase()) ? 4 : match.matchType.trim().toUpperCase() === 'DUO' ? 2 : 1; return openMenu(i,j); }
+  const plus = ev.target.closest('[data-row]');
+  if (plus) return openFriends(+plus.dataset.row).catch(e => alert(e.message));
+  const row = ev.target.closest('[data-user]'); if (!row) return;
+  if (row.dataset.user) location.href = 'view-profile.html?uid=' + encodeURIComponent(row.dataset.user);
+  else alert('Non-verified player, profile not available.');
+};
+setInterval(() => {
+  const d = match?.matchDateTime?.toDate(); if (!d) return;
+  const s = Math.floor((d - Date.now())/1000);
+  $('timer').textContent = s <= 0 ? 'LIVE NOW' : `Starts in ${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;
+}, 1000);
+const fail = e => $('info').textContent = 'Room load error: ' + e.message;
+onAuthStateChanged(auth, user => {
+  if (!user || !id) return location.href = user ? 'view.html' : 'index.html';
+  if (started) return; started = true; me = user.uid;
+  onSnapshot(doc(db,'matches',id), s => { if (!s.exists()) return fail(new Error('Match not found')); match = s.data(); info(); slots(); }, fail);
+  onSnapshot(query(collection(db,'battle_entries'), where('matchId','==',id)), s => {
+    entries = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => (a.timestamp?.seconds||0) - (b.timestamp?.seconds||0)); slots(); }, fail);
+});
 </script></body></html>

@@ -684,7 +684,7 @@ async function joinTeam(teamId, needsApproval) {
   });
 }
 function notifyNewInvites() {
-  const invites = myData.teamInvites || [];
+  const invites = (myData.teamInvites || []).filter(x => !x.startsWith('T|'));
   const hasNew = invites.some(id => !seenInvites.has(id));
   seenInvites = new Set(invites);
   if (hasNew && !myData.teamId) showToast('📨 Team invite aayi hai! Neeche TEAM INVITES dekho');
@@ -1031,7 +1031,7 @@ async function loadInvites() {
   try {
     const userSnap = await getDoc(doc(db, 'users', currentUser.uid));
     if (!userSnap.exists()) { listEl.innerHTML = '<div class="invites-empty">No invites</div>'; return; }
-    const inviteIds = userSnap.data().teamInvites || [];
+    const inviteIds = (userSnap.data().teamInvites || []).filter(x => !x.startsWith('T|'));
     if (!inviteIds.length) { listEl.innerHTML = '<div class="invites-empty">Abhi koi team invite nahi hai</div>'; return; }
     const teamDocs = await Promise.allSettled(inviteIds.map(id => getDoc(doc(db, 'teams', id))));
     if (seq !== inviteRenderSeq) return;
