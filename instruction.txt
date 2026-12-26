@@ -1,7 +1,7 @@
 AAPKO KHUD YE KARNA HAI (isi order mein)
 
-0. DOMAIN
- YOUR-DOMAIN abhi placeholder hai (sab .html, sitemap.xml, robots.txt, llms.txt). Claude ko apna domain bhej do, wo bhar dega.
+0. DOMAIN p4xesports.web.app lag chuka hai. card.js bhi upload karo, aur naya Rule.txt DOBARA Publish karo (slider, tag ke liye zaroori).
+   index.html ki badi images (kellyz.png, kellyz_gun.png, charAB_gun.png, logo.png) squoosh.app se chhoti karo, naam same rakho, login page tez khulega.
 
 1. UPLOAD
  Zip ki saari files (p4x.js, diamond.png, preview.jpg, robots.txt, sitemap.xml, llms.txt bhi) website ke root folder mein daalo, phir deploy.

@@ -9,8 +9,8 @@
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="FFM-P4X NEXUS - ESPORTS TOURNAMENTS">
   <meta property="og:description" content="Live Free Fire tournaments dekho aur apna slot book karo.">
-  <meta property="og:url" content="https://YOUR-DOMAIN/view.html">
-  <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
+  <meta property="og:url" content="https://p4xesports.web.app/view.html">
+  <meta property="og:image" content="https://p4xesports.web.app/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -1174,7 +1174,7 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
     import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
     function p4xApp(a) { if (window.P4X_KEY) initializeAppCheck(a, {provider: new ReCaptchaV3Provider(window.P4X_KEY), isTokenAutoRefreshEnabled: true}); return a; }
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getDocs, addDoc, serverTimestamp, runTransaction, arrayRemove, arrayUnion, writeBatch, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getDocs, addDoc, serverTimestamp, runTransaction, arrayRemove, arrayUnion, writeBatch, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDGLVLgX33dA3caK7wScbgN4BgE2NCjZx8",
@@ -1187,7 +1187,7 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
 
     const app = p4xApp(initializeApp(firebaseConfig));
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 
     const PLAYER_LEVELS = {
       1: { name: 'COLLEGE', icon: '🎓', desc: 'Entry Level' },
@@ -1398,7 +1398,7 @@ if (cachedUser) {
           } else {
             const t = await get('teams', code);
             list.push({kind:'team', from: t?.ownerUid, date: dates[code], desc: t ? `${t.teamName} mein join karne ka invite` : 'Team deleted',
-              detail: t ? avatar(t.teamLogo,'👥') + row('Team', t.teamName) + row('Username', '@'+(t.teamUsername || '')) + row('Members', `${t.memberCount || 0}/5`) + row('Status', t.verificationStatus ? 'Verified' : 'Non-verified') : '<p>Team deleted</p>',
+              detail: t ? avatar(t.teamLogo,'👥') + row('Team', t.teamName) + row('Username', '@'+(t.teamUsername || '')) + `<p data-team="${esc(code)}" style="color:#00d4ff;cursor:pointer;margin:8px 0">👥 Team dekho ›</p>` + row('Members', `${t.memberCount || 0}/5`) + row('Status', t.verificationStatus ? 'Verified' : 'Non-verified') : '<p>Team deleted</p>',
               yes: t && (() => acceptTeam(code)), no: () => dropInvite(code)});
           }
         }
@@ -1554,6 +1554,7 @@ if (cachedUser) {
         allUsers.sort((a, b) => b.exp - a.exp);
         const rank = allUsers.findIndex(u => u.uid === uid) + 1;
         document.getElementById('rank').textContent = '#' + (rank || 999);
+        localStorage.setItem('p4x_rank_'+uid, '#' + (rank || 999));
       } catch (e) {
         document.getElementById('rank').textContent = '#999';
       }
@@ -1563,7 +1564,8 @@ if (cachedUser) {
       if (user) {
         currentUser = user;
         loadUserData(user);
-        showRealTimeRank(user.uid);
+        document.getElementById('rank').textContent = localStorage.getItem('p4x_rank_'+user.uid) || '#0';
+        setTimeout(() => showRealTimeRank(user.uid), 3000);
         trackLocation(user);
       } else {
         document.getElementById('userName').textContent = 'Guest User';
@@ -1786,7 +1788,7 @@ if (
       now
     );
 
-  }, 2000);
+  }, 1100);
 
 } else {
 
@@ -1984,17 +1986,22 @@ if (joined) {
     const ftDots = () => [...$('ftDots').children].forEach((s,i) => s.classList.toggle('on', i === ftIndex()));
     ftTrack.addEventListener('scroll', ftDots, {passive:true});
     ['touchstart','pointerdown','wheel'].forEach(e => ftTrack.addEventListener(e, () => ftPause = Date.now()+6000, {passive:true}));
+    let promos = [], lastList = [];
+    onSnapshot(collection(db,'promos'), s => { promos = s.docs.map(d => d.data()).sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0)); renderSlider(lastList); }, e => console.error('promos', e));
     function renderSlider(list) {
+      lastList = list;
       const hot = list.filter(m => m.isHot), top = (hot.length ? hot : list).slice(0,7);
-      $('featured').style.display = top.length ? 'block' : 'none';
-      ftTrack.innerHTML = top.map(m => { const img = m.mapImage || m.bannerImage || m.imageUrl || m.image;
-        return `<div class="ft" data-id="${m.id}">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : ''}<div>${esc(m.matchTitle || (m.matchType+' TOURNAMENT'))}<small>${esc(m.map)} • Prize ₹${Number(m.prizePool)||0}</small></div><i>→</i></div>`; }).join('');
-      $('ftDots').innerHTML = top.map(() => '<s></s>').join('');
+      const slides = [...promos, ...top.map(m => ({id: m.id, image: m.mapImage || m.bannerImage || m.imageUrl || m.image, title: m.matchTitle || (m.matchType+' TOURNAMENT'), sub: `${m.map} • Prize ₹${Number(m.prizePool)||0}`, desc: m.description}))];
+      $('featured').style.display = slides.length ? 'block' : 'none';
+      ftTrack.innerHTML = slides.map(x => { const c = /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#ffb38a';
+        return `<div class="ft" data-id="${x.id || ''}" data-link="${esc(x.link)}">${x.image ? `<img src="${esc(x.image)}" alt="">` : ''}<div style="color:${c}">${esc(x.title)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}${x.desc ? `<small style="opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.desc)}</small>` : ''}</div><i style="background:${c}">→</i></div>`; }).join('');
+      $('ftDots').innerHTML = slides.map(() => '<s></s>').join('');
       ftDots(); clearInterval(ftTimer);
       ftTimer = setInterval(() => { const n = ftTrack.children.length; if (n < 2 || Date.now() < ftPause || document.hidden) return;
         const c = ftTrack.children[(ftIndex()+1)%n]; ftTrack.scrollTo({left: c.offsetLeft - ftTrack.offsetLeft - (ftTrack.clientWidth - c.offsetWidth)/2, behavior:'smooth'}); }, 3500);
     }
-    ftTrack.onclick = e => { const c = e.target.closest('.ft'); if (c) document.getElementById('card-'+c.dataset.id)?.scrollIntoView({behavior:'smooth', block:'center'}); };
+    ftTrack.onclick = e => { const c = e.target.closest('.ft'); if (c?.dataset.link.startsWith('https://')) return void window.open(c.dataset.link, '_blank', 'noopener');
+      if (c) document.getElementById('card-'+c.dataset.id)?.scrollIntoView({behavior:'smooth', block:'center'}); };
 
     function updatePlayerFields() {
 
@@ -2197,5 +2204,6 @@ async function refreshJoinedButtons() {
   document.querySelectorAll('[id^="btn-area-"]').forEach(a => checkIfJoined(a.id.slice(9)));
 }
   </script>
+<script type="module" src="card.js"></script>
 </body>
 </html>

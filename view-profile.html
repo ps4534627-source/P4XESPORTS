@@ -9,8 +9,8 @@
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="Player Profile - FFM-P4X NEXUS">
   <meta property="og:description" content="Player ke stats aur rank dekho.">
-  <meta property="og:url" content="https://YOUR-DOMAIN/view-profile.html">
-  <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
+  <meta property="og:url" content="https://p4xesports.web.app/view-profile.html">
+  <meta property="og:image" content="https://p4xesports.web.app/preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -187,6 +187,8 @@
 
         const userData = docSnap.data();
         renderProfile(uid, userData);
+        window.p4xLast = [uid, userData];
+        window.p4xExtra?.(uid, userData);
         showRealTimeRank(uid);
       });
     }
@@ -272,6 +274,7 @@
         </div>
 
         <div class="action-section">
+          <div id="extra" style="margin-bottom:12px"></div>
           <button class="like-btn ${isLiked? 'liked' : ''}"
                   onclick="toggleLike('${uid}')"
                   ${isOwnProfile? 'disabled' : ''}>
@@ -360,5 +363,6 @@
     }
     animateParticles();
   </script>
+<script type="module" src="card.js"></script>
 </body>
 </html>
