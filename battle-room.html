@@ -16,8 +16,24 @@
 .p{display:flex;align-items:center;justify-content:space-between;gap:3px;height:26px;margin:2px 0;padding:0 4px;background:#0d1117;border-radius:3px;cursor:pointer}
 .p span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.p.plus{justify-content:center;color:#8b949e;font-size:18px}
 .tag{font-size:9px;flex-shrink:0;color:#00ff88}.tag.no{color:#ff4757}
-#pick{display:none;position:fixed;inset:0;background:#000c;padding:60px 20px;overflow-y:auto}
-#pick button{display:block;width:100%;padding:12px;margin-bottom:8px;background:#161b22;color:#fff;border:1px solid #00d4ff;border-radius:8px;font:inherit}
+#pick{display:none;position:fixed;inset:0;z-index:50;align-items:flex-end;justify-content:center;background:rgba(3,6,12,.78);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+#pick.open{opacity:1}
+.sheet{width:100%;max-width:460px;max-height:82vh;overflow-y:auto;padding:16px;background:linear-gradient(170deg,#16213a,#0a0e17);border:1px solid #00d4ff66;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -10px 45px #00d4ff40;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+#pick.open .sheet{transform:none}
+.stop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:17px;letter-spacing:2px;color:#00d4ff;text-shadow:0 0 12px #00d4ff88}
+#pick button{display:block;width:100%;padding:12px;margin-bottom:8px;background:#ffffff0d;color:#fff;border:1px solid #00d4ff55;border-radius:12px;font:inherit;cursor:pointer}
+#pick .stop button{width:34px;height:34px;padding:0;margin:0;border-radius:50%}
+#pick input{width:100%;padding:12px;margin-bottom:8px;background:#080c14;color:#fff;border:1px solid #00d4ff55;border-radius:12px;font:inherit}
+#pick .tabs{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:#080c14;border-radius:14px}
+#pick .tabs button{margin:0;padding:9px 2px;border:0;background:none;color:#8b949e;font-size:11px}
+#pick .tabs button.on{background:linear-gradient(90deg,#00d4ff,#7b61ff);color:#fff}
+#pick .row{display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:8px 10px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:14px;font-size:14px}
+#pick .row .av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:2px solid #00d4ff;object-fit:cover;display:flex;align-items:center;justify-content:center}
+#pick .row .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pick .row button{width:auto;margin:0;padding:8px 12px;font-size:11px}
+#pick button[data-act=invite]{background:linear-gradient(90deg,#ff9900,#ff0080);border:0}
+#pick button[data-act=accept]{background:linear-gradient(90deg,#00ff88,#00d4ff);color:#04121c;border:0}
+#pick button[data-act=reject],#pick button[data-act=kick]{border-color:#ff4757;color:#ff4757}
 a{color:#00d4ff;display:inline-block;margin-bottom:8px}
 .badge{width:24px!important;height:24px!important;flex-shrink:0;animation:shine 1.8s ease-in-out infinite}
 @keyframes shine{50%{filter:drop-shadow(0 0 7px #ffd700) brightness(1.3);transform:scale(1.12)}}
@@ -110,7 +126,11 @@ function slots() {
   $('slots').innerHTML = html;
 }
 const inside = e => e.userId === me || leaderOf(e) === me || e.all.some(p => p.userId === me);
-const show = html => { $('pick').innerHTML = html + '<button data-act="close">CLOSE</button>'; $('pick').style.display = 'block'; };
+const show = (html, title) => {
+  const p = $('pick'); p.innerHTML = `<div class="sheet"><div class="stop"><b>${title}</b><button data-act="close">✕</button></div>${html}</div>`;
+  p.style.display = 'flex'; p.offsetWidth; p.classList.add('open');
+};
+const hide = () => { const p = $('pick'); p.classList.remove('open'); setTimeout(() => { if (!p.classList.contains('open')) p.style.display = 'none'; }, 300); };
 const btn = (act, label, arg='') => `<button data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
 let code = '', tab = 'friends', menu;
 function openMenu(i, j) {
@@ -123,7 +143,7 @@ function openMenu(i, j) {
   show(`<h2>${esc(p.name)}</h2>` + (canLead ? btn('lead','👑 Make Leader') : '') +
     btn('sub', sub ? `🔄 Replace with 5th player (${esc(sub.name)})` : '🔄 Move to 5th position') +
     (sub && e.all.length < e.size ? btn('bring', `➕ Add 5th player (${esc(sub.name)})`) : '') +
-    (self ? '' : btn('kick','🗑️ Kick Player')));
+    (self ? '' : btn('kick','🗑️ Kick Player')), 'PLAYER OPTIONS');
 }
 async function act(what) {
   // the room is live: find the same slot and player again before writing
@@ -148,7 +168,7 @@ async function act(what) {
   }
   await batch.commit();
 }
-const userRow = (u, d, buttons) => `<div class="row"><span data-act="profile" data-arg="${esc(u)}">${esc(d?.name || 'Player')}</span>${buttons}</div>`;
+const userRow = (u, d, buttons) => `<div class="row">${d?.photoURL ? `<img class="av" src="${esc(d.photoURL)}">` : '<span class="av">👤</span>'}<span class="who" data-act="profile" data-arg="${esc(u)}">${esc(d?.name || 'Player')}</span>${buttons}</div>`;
 async function friends(term = '') {
   const data = (await getDoc(doc(db,'users',me))).data() || {};
   const fr = data.friends || [], req = data.friendRequests || [], sent = data.sentRequests || [];
@@ -161,10 +181,10 @@ async function friends(term = '') {
     req.includes(u) ? btn('accept','✓ Accept',u) + btn('reject','✕',u)
     : fr.includes(u) ? (taken(u) ? 'In match' : code ? btn('invite','INVITE',u) : 'Friend')
     : sent.includes(u) ? 'Sent' : btn('add','+ ADD',u))).join('');
-  show(`<div class="row">${btn('tab','SEARCH','search')}${btn('tab','FRIENDS','friends')}${btn('tab',`REQUESTS (${req.length})`,'requests')}</div>` +
+  show(`<div class="tabs">${btn('tab','SEARCH','search')}${btn('tab','FRIENDS','friends')}${btn('tab',`REQUESTS (${req.length})`,'requests')}</div>`.replace(`data-arg="${tab}"`, `data-arg="${tab}" class="on"`) +
     (code ? '' : '<p class="warn">Invite sirf apne slot se bhej sakte ho</p>') +
     (tab === 'search' ? `<input id="q" placeholder="Search player" value="${esc(term)}">${btn('find','🔍 SEARCH')}` : '') +
-    (html || '<p class="warn">Koi player nahi</p>'));
+    (html || '<p class="warn">Koi player nahi</p>'), 'SQUAD INVITE');
 }
 function openFriends(i) {
   const solo = !['SQUAD','DUO'].includes((match.matchType||'').trim().toUpperCase()), row = rows[i], mine = rows.find(inside);
@@ -174,14 +194,18 @@ function openFriends(i) {
   return friends();
 }
 $('pick').onclick = async ev => {
+  if (ev.target === $('pick')) return hide();
   const b = ev.target.closest('[data-act]'); if (!b) return;
   const what = b.dataset.act, u = b.dataset.arg;
   try {
-    if (what === 'close') $('pick').style.display = 'none';
+    if (what === 'close') hide();
     else if (what === 'profile') location.href = 'view-profile.html?uid=' + encodeURIComponent(u);
     else if (what === 'tab') { tab = u; await friends(); }
     else if (what === 'find') await friends($('q').value.trim());
-    else if (what === 'invite') { await updateDoc(doc(db,'users',u), {teamInvites: arrayUnion(code)}); b.textContent = 'SENT'; b.disabled = true; }
+    else if (what === 'invite') {
+      const sentAlready = ((await getDoc(doc(db,'users',u))).data()?.teamInvites || []).some(c => c.startsWith(code+'|'));
+      if (!sentAlready) await updateDoc(doc(db,'users',u), {teamInvites: arrayUnion(code+'|'+Date.now())});
+      b.textContent = 'SENT'; b.disabled = true; }
     else if (['add','accept','reject'].includes(what)) {
       const batch = writeBatch(db), mine = doc(db,'users',me), other = doc(db,'users',u);
       if (what === 'add') { batch.update(mine, {sentRequests: arrayUnion(u)}); batch.update(other, {friendRequests: arrayUnion(me)}); }
@@ -191,7 +215,7 @@ $('pick').onclick = async ev => {
       }
       await batch.commit(); await friends($('q')?.value || '');
     }
-    else { await act(what); $('pick').style.display = 'none'; }
+    else { await act(what); hide(); }
   } catch (e) { alert('Failed: ' + e.message); }
 };
 $('slots').onclick = ev => {

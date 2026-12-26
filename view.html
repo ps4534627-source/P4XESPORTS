@@ -825,9 +825,24 @@
     }
 }
   .navbar{gap:6px}.logo{flex:1 1 0;min-width:0;overflow:hidden}.logo img{flex-shrink:0}.logo h1{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .balance{width:96px;flex-shrink:0;padding:5px 6px;gap:4px}.balance-text{flex:1;min-width:0}.balance-amt{white-space:nowrap;overflow:hidden}
+  .balance{width:auto;max-width:96px;flex-shrink:0;padding:4px 6px;gap:3px}.balance-text{flex:0 1 auto;min-width:0}.balance-label{letter-spacing:0}.balance-amt{white-space:nowrap;overflow:hidden}
   @media(max-width:420px){.navbar{padding:8px}.nav-right{gap:5px}.logo h1{font-size:.8rem}.level-text{display:none}}
   @media(max-width:420px){.logo{gap:4px}.logo img{width:24px;height:24px}.logo h1{font-size:.7rem;letter-spacing:0}}
+  #inviteBox,#cancelBox{display:none;position:fixed;inset:0;z-index:3000;align-items:center;justify-content:center;padding:14px;background:rgba(3,6,12,.82);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+  #inviteBox.open,#cancelBox.open{opacity:1}
+  .mb{width:100%;max-width:420px;max-height:84vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#121a2b,#0b0f19);border:1px solid #00d4ff66;border-radius:20px;box-shadow:0 0 45px #00d4ff40;transform:translateY(40px) scale(.94);transition:transform .25s}
+  .open .mb{transform:none}
+  .mb-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #00d4ff33;font:900 .9rem Orbitron,sans-serif;color:#00d4ff}
+  .mb-top b{min-width:26px;cursor:pointer;color:#fff}.mb-body{overflow-y:auto;padding:12px;text-align:center}
+  .mail{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;margin-bottom:10px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14;border-left:4px solid var(--c);cursor:pointer;animation:mailIn .3s backwards}
+  @keyframes mailIn{from{opacity:0;transform:translateX(-18px)}}
+  .mail div{flex:1;min-width:0}.mail b{color:var(--c);font:900 .75rem Orbitron,sans-serif}.mail p{font-size:.85rem;color:#dbe4f0}.mail small{color:#8b949e}
+  .mb-av{width:44px;height:44px;flex-shrink:0;border-radius:12px;object-fit:cover;background:#1d2738;display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem}
+  .mb-row{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:8px 2px;border-bottom:1px solid #ffffff12;font-size:.88rem}.mb-row span{color:#8b949e}
+  .mb-from{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0 12px;color:#00d4ff;text-decoration:none;font-weight:700}
+  .mb-btns{display:flex;gap:10px;margin-top:14px}.mb-btns button{flex:1;padding:12px;border-radius:12px;border:1px solid #ff4757;background:transparent;color:#ff4757;font:900 .75rem Orbitron,sans-serif}
+  .mb-btns .ok{border:none;background:linear-gradient(90deg,#00ff88,#00d4ff);color:#04121c}
+  #cancelBox textarea{width:100%;height:110px;padding:10px;background:#080c14;color:#fff;border:1px solid #00d4ff55;border-radius:12px;font:inherit;user-select:text;-webkit-user-select:text}
   </style>
 </head>
 <body>
@@ -955,7 +970,11 @@
       <p>⚡ SYSTEM ONLINE // READY TO DOMINATE</p>
     </div>
 
-    <div id="inviteBox" style="display:none;position:fixed;inset:0;background:#000d;z-index:3000;padding:80px 20px;overflow-y:auto"></div>
+    <div id="inviteBox"></div>
+    <div id="cancelBox"><div class="mb"><div class="mb-top"><span>CANCEL SLOT</span></div><div class="mb-body">
+      <p style="font-size:.85rem;margin-bottom:8px">Cancel karne ka reason likho. Admin approve karega tabhi cancel aur refund hoga.</p>
+      <textarea id="cancelReason" maxlength="500" placeholder="Reason / description"></textarea>
+      <div class="mb-btns"><button onclick="closeBox('cancelBox')">BACK</button><button class="ok" id="cancelSend">SEND REQUEST</button></div></div></div></div>
 
     <div class="stats">
       <div class="stat-card" onclick="handleStatClick('kills')">
@@ -1244,9 +1263,12 @@ if (cachedUser) {
         const teamId = userData?.teamId;
         const t = teamId && await getDoc(doc(db,'teams',teamId));
         if (!t || !t.exists()) return alert('Pehle Team page par team banao');
-        if (t.data().ownerUid !== currentUser.uid) return alert('Sirf team leader team connect kar sakta hai');
+        if (!(t.data().memberUids || []).includes(currentUser.uid)) return alert('Aap is team ke member nahi ho');
         const ms = await getDocs(query(collection(db,'teamMembers'), where('teamId','==',teamId)));
-        const main = ms.docs.map(d=>d.data()).filter(m=>m.position<=4).sort((a,b)=>a.position-b.position).slice(0,slotCount());
+        const main = ms.docs.map(d=>d.data()).filter(m=>m.position<=4).sort((a,b)=>a.position-b.position);
+        const own = main.find(m=>m.uid===currentUser.uid);
+        main.length = Math.min(main.length, slotCount());
+        if (own && !main.includes(own)) main[main.length-1] = own;
         const users = await Promise.all(main.map(m=>getDoc(doc(db,'users',m.uid))));
         updatePlayerFields();
         main.forEach((m,i)=>{
@@ -1274,36 +1296,71 @@ if (cachedUser) {
     const dropInvite = code => updateDoc(doc(db,'users',currentUser.uid), {teamInvites: arrayRemove(code)});
     const mailCount = () => (userData?.teamInvites?.length || 0) + (userData?.friendRequests?.length || 0);
     const btnCss = 'padding:9px 14px;margin:8px 8px 0 0;border-radius:8px;border:1px solid #00d4ff;background:#0d1117;color:#fff;font-weight:bold';
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+    const openBox = id => { const b = $(id); b.style.display = 'flex'; b.offsetWidth; b.classList.add('open'); };
+    window.closeBox = id => { const b = $(id); b.classList.remove('open'); setTimeout(() => { if (!b.classList.contains('open')) b.style.display = 'none'; }, 250); };
+    function mailDates() {
+      const key = 'p4x_maildates_' + currentUser.uid; let seen = {}, now = {};
+      try { seen = JSON.parse(localStorage.getItem(key)) || {}; } catch(e) {}
+      [...(userData.teamInvites || []), ...(userData.friendRequests || []).map(u => 'F|'+u)].forEach(k => now[k] = seen[k] || Date.now());
+      localStorage.setItem(key, JSON.stringify(now));
+      return now;
+    }
+    const TYPES = {slot:['🎮','Slot Invite','#ff9900'], team:['👥','Team Invite','#a970ff'], friend:['🤝','Friend Request','#00d4ff']};
+    const when = t => t ? new Date(t).toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : 'N/A';
+    const avatar = (src, fallback) => src ? `<img class="mb-av" src="${esc(src)}">` : `<span class="mb-av">${fallback}</span>`;
+    const row = (label, value) => `<div class="mb-row"><span>${label}</span><b>${esc(value)}</b></div>`;
+    let mails = [];
+    function shell(body, back) {
+      $('inviteBox').innerHTML = `<div class="mb"><div class="mb-top"><b data-m="back">${back ? '←' : ''}</b><span>📬 MAILBOX</span><b data-m="close">✕</b></div><div class="mb-body">${body}</div></div>`;
+    }
+    function listMails() {
+      shell(mails.map((m,i) => `<div class="mail" data-m="${i}" style="--c:${TYPES[m.kind][2]};animation-delay:${i*50}ms">${avatar(m.sender?.photoURL, TYPES[m.kind][0])}<div><b>${TYPES[m.kind][1]}</b><p>${esc(m.desc)}</p><small>📅 ${when(m.date)}</small></div>›</div>`).join('') || '<p>📭 Mailbox khali hai</p>');
+    }
+    function openMail(m) {
+      const from = m.from ? `<a class="mb-from" href="view-profile.html?uid=${encodeURIComponent(m.from)}">${avatar(m.sender?.photoURL,'👤')}${esc(m.sender?.name || 'Player')}</a>` : '';
+      shell(`<b style="color:${TYPES[m.kind][2]}">${TYPES[m.kind][0]} ${TYPES[m.kind][1]}</b>${from}${m.detail}<small>📅 ${when(m.date)}</small>
+        <div class="mb-btns"><button data-m="no">REJECT</button>${m.yes ? '<button class="ok" data-m="yes">ACCEPT</button>' : ''}</div>`, true);
+      $('inviteBox').current = m;
+    }
+    $('inviteBox').onclick = async ev => {
+      const box = $('inviteBox'), el = ev.target.closest('[data-m]');
+      if (ev.target === box || el?.dataset.m === 'close') return closeBox('inviteBox');
+      if (!el) return;
+      const what = el.dataset.m, m = box.current;
+      if (what === 'back') return listMails();
+      if (what !== 'yes' && what !== 'no') return openMail(mails[what]);
+      el.disabled = true;
+      try { await (what === 'yes' ? m.yes() : m.no()); mails = mails.filter(x => x !== m); listMails(); }
+      catch(e) { alert(e.message); el.disabled = false; }
+    };
     window.openInvites = async function() {
-      const box = $('inviteBox'); box.style.display = 'block'; box.textContent = 'Loading...';
+      shell('Loading...'); openBox('inviteBox');
       const get = async (c,i) => (await getDoc(doc(db,c,i))).data();
-      const add = (parent, text, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.cssText = btnCss;
-        b.onclick = async () => { b.disabled = true; try { await fn(); } catch(e) { alert(e.message); b.disabled = false; } }; parent.appendChild(b); };
-      const mails = [];
-      for (const code of userData?.teamInvites || []) {
-        if (code.startsWith('T|')) {
-          const [, matchId, , from] = code.split('|'), m = await get('matches', matchId);
-          mails.push({from, title: '🎮 Tournament invite: ' + (m ? (m.matchTitle || m.matchType) + ' - ' + (m.map || '') : 'Match not available'),
-            yes: m && (() => acceptInvite(code)), no: () => dropInvite(code)});
-        } else {
-          const t = await get('teams', code);
-          mails.push({from: t?.ownerUid, title: '👥 Team invite: ' + (t?.teamName || 'Team deleted'), yes: t && (() => acceptTeam(code)), no: () => dropInvite(code)});
+      const dates = mailDates(), list = [];
+      try {
+        for (const code of userData?.teamInvites || []) {
+          if (code.startsWith('T|')) {
+            const [, matchId, hostId, from, ts] = code.split('|');
+            const m = await get('matches', matchId), host = hostId ? await get('battle_entries', hostId) : null;
+            const p = m?.prizePool || 0, pr = (a,b) => `₹${Math.floor(p*a)} + ${Math.floor(p*b)}💎`;
+            list.push({kind:'slot', from, date: Number(ts) || dates[code],
+              desc: m ? `${m.matchTitle || m.matchType} • ${m.map || ''}` : 'Match not available',
+              detail: m ? row('Tournament', m.matchTitle || m.matchType) + row('Type', m.matchType) + row('Map', m.map || 'N/A') + row('Time', when(m.matchDateTime?.toDate())) +
+                row('Venue', m.venue || 'Online') + row('Entry', hostId ? 'Free (team slot booked)' : `₹${m.entryFeeINR || 0}`) + row('Total Prize', '₹'+p) + row('1st', pr(.6,.25)) + row('2nd', pr(.3,.125)) + row('3rd', pr(.1,.06)) +
+                row('Slots', `${m.currentSlots || 0}/${m.maxSlots || 0}`) + (host ? row('Team', host.teamName) : '') : '<p>Match not available</p>',
+              yes: m && (() => acceptInvite(code)), no: () => dropInvite(code)});
+          } else {
+            const t = await get('teams', code);
+            list.push({kind:'team', from: t?.ownerUid, date: dates[code], desc: t ? `${t.teamName} mein join karne ka invite` : 'Team deleted',
+              detail: t ? avatar(t.teamLogo,'👥') + row('Team', t.teamName) + row('Username', '@'+(t.teamUsername || '')) + row('Members', `${t.memberCount || 0}/5`) + row('Status', t.verificationStatus ? 'Verified' : 'Non-verified') : '<p>Team deleted</p>',
+              yes: t && (() => acceptTeam(code)), no: () => dropInvite(code)});
+          }
         }
-      }
-      for (const u of userData?.friendRequests || []) mails.push({from: u, title: '🤝 Friend request', yes: () => answerFriend(u, true), no: () => answerFriend(u, false)});
-      const senders = await Promise.all(mails.map(m => m.from ? get('users', m.from) : null));
-      box.textContent = '';
-      mails.forEach((mail, i) => {
-        const d = document.createElement('div'); d.style.cssText = 'background:#161b22;border:1px solid #30363d;padding:12px;border-radius:12px;margin-bottom:10px';
-        d.textContent = mail.title;
-        if (mail.from) { const a = document.createElement('a'); a.textContent = 'From: ' + (senders[i]?.name || 'Player'); a.href = 'view-profile.html?uid=' + encodeURIComponent(mail.from); a.style.cssText = 'display:block;color:#00d4ff;margin-top:4px'; d.appendChild(a); }
-        if (mail.yes) add(d, '✓ ACCEPT', async () => { await mail.yes(); d.remove(); });
-        add(d, '✕ REJECT', async () => { await mail.no(); d.remove(); });
-        box.appendChild(d);
-      });
-      if (!mails.length) box.textContent = 'Mailbox khali hai';
-      box.appendChild(document.createElement('br'));
-      add(box, 'CLOSE', () => box.style.display = 'none');
+        for (const u of userData?.friendRequests || []) list.push({kind:'friend', from: u, date: dates['F|'+u], desc:'Aapko friend request bheji hai', detail:'', yes: () => answerFriend(u, true), no: () => answerFriend(u, false)});
+        await Promise.all(list.map(async m => m.sender = m.from ? await get('users', m.from) : null));
+        mails = list; listMails();
+      } catch(e) { shell('Mail load nahi hui: ' + esc(e.message)); }
     };
     async function answerFriend(u, yes) {
       const me = currentUser.uid, batch = writeBatch(db);
@@ -1329,7 +1386,7 @@ if (cachedUser) {
       const match = (await getDoc(doc(db,'matches',matchId))).data();
       if (!match || match.status !== 'upcoming') throw new Error('Match band ho gaya hai');
       if (!hostId) { // solo: friend books own paid slot
-        await dropInvite(code); $('inviteBox').style.display = 'none';
+        await dropInvite(code); closeBox('inviteBox');
         return openJoinModal(matchId);
       }
       const all = (await getDocs(query(collection(db,'battle_entries'), where('matchId','==',matchId)))).docs;
@@ -1520,7 +1577,7 @@ if (cachedUser) {
         if (docSnap.exists()) {
           const data = docSnap.data();
           userData = data;
-          $('inviteCount').textContent = mailCount();
+          mailDates(); $('inviteCount').textContent = mailCount();
           const displayName = data.name || user.displayName || user.email.split('@')[0] || 'Player';
           document.getElementById('userName').textContent = displayName;
           document.getElementById('userNameBanner').textContent = displayName.toUpperCase();
@@ -1743,21 +1800,6 @@ if (
     }
 
     function loadUserMatches() {
-      async function checkIfJoined(matchId) {
-        if (!currentUser) return;
-        const q = query(collection(db, "battle_entries"), 
-          where("userId", "==", currentUser.uid),
-          where("matchId", "==", matchId)
-        );
-        const snap = await getDocs(q);
-        if(!snap.empty) {
-          document.getElementById(`btn-area-${matchId}`).innerHTML = `
-            <button class="view-btn" onclick="viewSlot('${matchId}')">VIEW SLOT</button>
-            <button class="cancel-btn" onclick="cancelSlot('${matchId}')">CANCEL SLOT</button>
-          `;
-        }
-      }
-
       window.openJoinModal = async function(matchId) {
         const matchDoc = await getDoc(doc(db, 'matches', matchId));
         if (!matchDoc.exists()) {
@@ -2003,15 +2045,23 @@ if (joined) {
   currentMatchData = null;
 }
     
-    async function alreadyJoined(matchId) {
-  const q = query(
-    collection(db, "battle_entries"),
-    where("userId", "==", currentUser.uid),
-    where("matchId", "==", matchId)
-  );
-
-  const snap = await getDocs(q);
-  return !snap.empty;
+    async function findMine(matchId) {
+  const snap = await getDocs(query(collection(db,'battle_entries'), where('matchId','==',matchId))), me = currentUser.uid;
+  return snap.docs.find(d => d.data().userId === me) || snap.docs.find(d => (d.data().players || []).some(p => p.userId === me));
+}
+async function alreadyJoined(matchId) { return !!(await findMine(matchId)); }
+async function checkIfJoined(matchId) {
+  if (!currentUser) return;
+  const mine = await findMine(matchId);
+  let cancel = '';
+  if (mine && mine.data().userId === currentUser.uid) {
+    let request;
+    try { request = (await getDoc(doc(db,'refund_requests',mine.id))).data(); } catch(e) { console.error(e); }
+    cancel = request?.status === 'pending' ? '<button class="cancel-btn" disabled>REFUND PENDING (ADMIN)</button>'
+      : `<button class="cancel-btn" onclick="cancelSlot('${matchId}')">CANCEL SLOT${request?.status === 'rejected' ? ' (LAST REQUEST REJECTED)' : ''}</button>`;
+  }
+  const area = document.getElementById(`btn-area-${matchId}`);
+  if (area && mine) area.innerHTML = `<button class="view-btn" onclick="viewSlot('${matchId}')">VIEW SLOT</button>${cancel}`;
 }
 
     window.confirmPayment = async function() {
@@ -2047,82 +2097,39 @@ if (joined) {
       finally { btn.disabled = false; btn.innerText = label; }
     }
 
-    function updateCardToViewSlot(matchId) {
-      document.getElementById(`btn-area-${matchId}`).innerHTML = `
-        <button class="view-btn" onclick="viewSlot('${matchId}')">VIEW SLOT</button>
-        <button class="cancel-btn" onclick="cancelSlot('${matchId}')">CANCEL SLOT</button>
-      `;
-    }
+    function updateCardToViewSlot(matchId) { checkIfJoined(matchId); }
 
     window.viewSlot = id => location.href = 'battle-room.html?id=' + id;
 
     window.cancelSlot = async function(matchId) {
-      if (!confirm("Are you sure to cancel this slot? Refund will be processed.")) return;
-
       try {
-        const q = query(collection(db, "battle_entries"),
-          where("userId", "==", currentUser.uid),
-          where("matchId", "==", matchId)
-        );
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          const entryDoc = snap.docs[0];
-          const entryData = entryDoc.data();
-
-          // Refund + delete entry + reduce slot count
-          await runTransaction(db, async (tx) => {
-            // invited players did not take a paid slot: just remove their entry
-            if (String(entryData.teamId||'').startsWith('join:')) return tx.delete(entryDoc.ref);
-            const userRef = doc(db,'users',currentUser.uid), matchRef = doc(db,'matches',matchId);
-            const u = (await tx.get(userRef)).data(), m = (await tx.get(matchRef)).data();
-            // old coin entries cannot be refunded by the player under current rules
-            if (entryData.paymentMethod === 'p4x') throw new Error('Coin refund ke liye admin se contact karo');
-            tx.update(userRef, {balance: (u.balance||0) + entryData.amountPaid});
-            tx.delete(entryDoc.ref);
-            if (entryData.isTeamConnected) tx.delete(doc(db,'battle_team_slots', matchId+'_'+entryData.teamId));
-            tx.update(matchRef, {currentSlots: Math.max(0,(m.currentSlots||0) - 1)});
-          });
-
-          // Restore Join button
-          document.getElementById(`btn-area-${matchId}`).innerHTML = `
-            <button class="join-btn" onclick="openJoinModal('${matchId}')">JOIN BATTLE</button>
-          `;
-          alert("Slot Cancelled & Refund Initiated");
+        const mine = await findMine(matchId);
+        if (!mine || mine.data().userId !== currentUser.uid) return;
+        const entry = mine.data();
+        // invited players paid nothing: leaving is not a purchase cancel
+        if (String(entry.teamId || '').startsWith('join:')) {
+          if (confirm('Is slot se bahar aana hai?')) { await deleteDoc(mine.ref); location.reload(); }
+          return;
         }
-      } catch (e) {
-        alert("Error: " + e.message);
-      }
-    }
-    async function refreshJoinedButtons() {
+        $('cancelReason').value = '';
+        openBox('cancelBox');
+        $('cancelSend').onclick = async () => {
+          const reason = $('cancelReason').value.trim();
+          if (reason.length < 5) return alert('Reason thoda detail mein likho');
+          $('cancelSend').disabled = true;
+          try {
+            await setDoc(doc(db,'refund_requests',mine.id), {userId: currentUser.uid, userName: entry.userName || '', userEmail: currentUser.email, matchId,
+              matchTitle: entry.matchTitle || '', teamName: entry.teamName || '', amount: entry.amountPaid, reason, status: 'pending', timestamp: serverTimestamp()});
+            closeBox('cancelBox'); await checkIfJoined(matchId);
+            alert('Refund request admin ko bhej di gayi hai');
+          } catch(e) { alert('Error: ' + e.message); }
+          $('cancelSend').disabled = false;
+        };
+      } catch(e) { alert('Error: ' + e.message); }
+    };
 
-  if (!currentUser) return;
-
-  const q = query(
-    collection(db, "battle_entries"),
-    where("userId", "==", currentUser.uid)
-  );
-
-  const snap = await getDocs(q);
-
-  snap.forEach(docSnap => {
-
-    const data = docSnap.data();
-
-    const area = document.getElementById(`btn-area-${data.matchId}`);
-
-    if (area) {
-
-      area.innerHTML = `
-        <button class="view-btn" onclick="viewSlot('${data.matchId}')">
-          VIEW SLOT
-        </button>
-
-        <button class="cancel-btn" onclick="cancelSlot('${data.matchId}')">
-          CANCEL SLOT
-        </button>
-      `;
-    }
-  });
+async function refreshJoinedButtons() {
+  document.querySelectorAll('[id^="btn-area-"]').forEach(a => checkIfJoined(a.id.slice(9)));
 }
   </script>
 </body>
