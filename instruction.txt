@@ -1,0 +1,46 @@
+AAPKO KHUD YE KARNA HAI (isi order mein)
+
+0. DOMAIN
+ YOUR-DOMAIN abhi placeholder hai (sab .html, sitemap.xml, robots.txt, llms.txt). Claude ko apna domain bhej do, wo bhar dega.
+
+1. UPLOAD
+ Zip ki saari files (p4x.js, diamond.png, preview.jpg, robots.txt, sitemap.xml, llms.txt bhi) website ke root folder mein daalo, phir deploy.
+
+2. FIREBASE RULES (zaroori - iske bina cancel aur location data NAHI aayega)
+ console.firebase.google.com > project ffm-p4xesportscommunity > Firestore Database > Rules.
+ Purane rules copy karke phone mein save karo (rollback ke liye) > sab hatao > Rule.txt paste > Publish.
+
+3. APP CHECK (asli bot protection; screen wala captcha akela bot nahi rok sakta)
+ google.com/recaptcha/admin > Create > type v3 > apna domain > SITE key aur SECRET key milengi.
+ Firebase > App Check > Apps > web app > reCAPTCHA v3 > SECRET key daalo > Save.
+ p4x.js mein window.P4X_KEY = '' ke andar SITE key likho. SECRET key code mein kabhi mat daalo.
+ 2-3 din App Check ke metrics dekho, verified requests aa rahi hon tabhi APIs > Firestore > Enforce.
+
+4. GOOGLE SEARCH CONSOLE
+ search.google.com/search-console > Add property > URL prefix > https://apna-domain/ > Continue.
+ HTML tag > content="..." wala code copy > index.html mein GOOGLE_CODE ki jagah paste > deploy > Verify.
+ Left menu Sitemaps > sitemap.xml likho > Submit.
+
+5. BING
+ bing.com/webmasters > Sign in > Add a site > URL daalo (ya Import from Google Search Console).
+ HTML Meta Tag > content wala code index.html mein BING_CODE ki jagah > deploy > Verify.
+ Sitemaps > Submit sitemap > https://apna-domain/sitemap.xml.
+
+6. WHATSAPP PREVIEW TEST
+ WhatsApp mein apne hi number ki chat mein link paste karo, 5 second ruko, image dikhe to bhejo.
+ Purana blank preview aaye to link ke aage ?v=2 lagao (agli baar ?v=3).
+ developers.facebook.com/tools/debug > link daalo > Scrape Again.
+
+7. LOCATION
+ Phone par permission mein "Allow while visiting the site" chuno. "Only this time" chunne par browser dobara poochega.
+ Privacy policy mein likho ki location save hoti hai.
+
+8. PHOTOS
+ Photos Firestore mein hi save hoti hain (Storage mein nahi). Nayi photo purani ko replace kar deti hai, delete karne ka kaam nahi. Purani badi photos tab tak rahengi jab tak player nayi na lagaye.
+
+9. BACKUP
+ Firebase > Firestore > Disaster recovery > Scheduled backups > Daily (Blaze plan chahiye).
+ Website rollback: Firebase Hosting use karte ho to Hosting > Release history > purana version > Rollback.
+
+10. TEST
+ Login (captcha galat aur sahi) > title wala aur bina title match banao > slot kharido > admin mein match kholo > cancel karo > Cancel Slot section mein Approve > balance check karo. Admin panel alag browser mein chalao.

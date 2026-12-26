@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Global Ranking - FFM-P4X NEXUS</title>
-  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta name="description" content="Top 99 players ki global ranking dekho.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="Global Ranking - FFM-P4X NEXUS">
-  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:description" content="Top 99 players ki global ranking dekho.">
   <meta property="og:url" content="https://YOUR-DOMAIN/rank.html">
   <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
   <meta property="og:image:width" content="1200">
@@ -301,7 +301,7 @@
   <canvas id="particles"></canvas>
   <div class="navbar">
     <div class="logo" onclick="window.location.href='view.html'">
-      <img src="logo2.png" alt="P4X">
+      <img loading="lazy" src="logo2.png" alt="P4X">
       <h1>P4X ESPORTS</h1>
     </div>
     <button class="back-btn" onclick="window.location.href='view.html'">← BACK</button>
@@ -358,7 +358,7 @@
       <span>History</span>
     </button>
     <button class="nav-btn" onclick="navClick(this, 'profile')">
-      <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" class="profile-img" id="navProfilePic" alt="Profile">
+      <img loading="lazy" src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" class="profile-img" id="navProfilePic" alt="Profile">
       <span>Profile</span>
     </button>
   </div>
@@ -526,7 +526,7 @@
         else if (rank === 3) rankClass = 'top3';
         
         const avatar = user.photoURL 
-          ? `<img src="${user.photoURL}" alt="">` 
+          ? `<img loading="lazy" src="${user.photoURL}" alt="">` 
           : user.avatar;
         
         const item = document.createElement('div');
@@ -601,7 +601,7 @@
 
         content.innerHTML = `
           <div class="quick-avatar">
-            ${userData.photoURL? `<img src="${userData.photoURL}" alt="">` : '👤'}
+            ${userData.photoURL? `<img loading="lazy" src="${userData.photoURL}" alt="">` : '👤'}
           </div>
           <div class="quick-name">${userData.name || 'Player'}</div>
           ${userData.college? `<div class="quick-college">🎓 ${userData.college}</div>` : ''}

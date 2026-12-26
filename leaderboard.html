@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Leaderboard - FFM-P4X ESPORTS</title>
-  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta name="description" content="State, district aur college wise leaderboard.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="Leaderboard - FFM-P4X ESPORTS">
-  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:description" content="State, district aur college wise leaderboard.">
   <meta property="og:url" content="https://YOUR-DOMAIN/leaderboard.html">
   <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
   <meta property="og:image:width" content="1200">
@@ -285,7 +285,7 @@
       <span>History</span>
     </button>
     <button class="nav-btn" onclick="navClick(this, 'profile')">
-      <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" class="profile-img" id="navProfilePic" alt="Profile">
+      <img loading="lazy" src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" class="profile-img" id="navProfilePic" alt="Profile">
       <span>Profile</span>
     </button>
   </div>
@@ -436,7 +436,7 @@
             <div class="player-card ${rankClass}" onclick="openQuickCard('${doc.id}')">
               <div class="rank-badge">#${rank}</div>
               <div class="player-avatar">
-                <img src="${data.photoURL || 'https://via.placeholder.com/45'}" alt="">
+                <img loading="lazy" src="${data.photoURL || 'https://via.placeholder.com/45'}" alt="">
               </div>
               <div class="player-info">
                 <div class="player-name">${data.name || 'Player'}</div>
@@ -497,7 +497,7 @@
 
         content.innerHTML = `
           <div class="quick-avatar">
-            ${userData.photoURL? `<img src="${userData.photoURL}" alt="">` : '👤'}
+            ${userData.photoURL? `<img loading="lazy" src="${userData.photoURL}" alt="">` : '👤'}
           </div>
           <div class="quick-name">${userData.name || 'Player'}</div>
           ${userData.college? `<div class="quick-college">🎓 ${userData.college}</div>` : ''}
