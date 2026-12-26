@@ -1330,11 +1330,12 @@ if (cachedUser) {
       const list = [];
       for (let i=1; i<=slotCount(); i++) {
         const n = $('player'+i), name = n.value.trim(), uid = $('uid'+i).value.trim();
-        if (connectedTeam && !name && !uid) continue;
+        if (!name && !uid) continue;
         if (!name || !uid) throw new Error(`Player ${i} details missing`);
         const userId = typeOf()==='SOLO' ? currentUser.uid : n.dataset.user;
         list.push(userId ? {name, uid, userId} : {name, uid});
       }
+      if (!list.length) throw new Error('Kam se kam 1 player ka naam aur UID daalo');
       return list;
     }
 
@@ -2144,7 +2145,10 @@ async function checkIfJoined(matchId) {
         await runTransaction(db, async (tx) => {
           const u = (await tx.get(userRef)).data(), m = (await tx.get(matchRef)).data();
           if ((await tx.get(entryRef)).exists()) throw new Error('Already joined');
-          if (team && (await tx.get(teamSlot)).exists()) throw new Error('Ye team pehle se joined hai');
+          if (team) {
+            const lock = await tx.get(teamSlot);
+            if (lock.exists() && (await tx.get(doc(db,'battle_entries', lock.data().ownerUid+'_'+match.id))).exists()) throw new Error('Ye team pehle se joined hai');
+          }
           if ((m.currentSlots||0) >= m.maxSlots) throw new Error('Match full hai');
           if ((u.balance||0) < fee) throw new Error(`Not enough balance! Required: ₹${fee}`);
           tx.set(entryRef, {
@@ -2160,7 +2164,7 @@ async function checkIfJoined(matchId) {
           tx.update(matchRef, {currentSlots: (m.currentSlots||0) + 1});
         });
         location.href = 'battle-room.html?id=' + match.id;
-      } catch (e) { console.error(e); alert('❌ ' + e.message); }
+      } catch (e) { console.error(e); alert('❌ ' + (e.code === 'permission-denied' ? 'Firebase ne roka (rules). Admin ko batao: join ' + (team ? 'team' : 'normal') : e.message)); }
       finally { btn.disabled = false; btn.innerText = label; }
     }
 
