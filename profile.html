@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Profile - FFM-P4X NEXUS</title>
-  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta name="description" content="Apni player profile, stats aur referral code dekho.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="My Profile - FFM-P4X NEXUS">
-  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:description" content="Apni player profile, stats aur referral code dekho.">
   <meta property="og:url" content="https://YOUR-DOMAIN/profile.html">
   <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
   <meta property="og:image:width" content="1200">
@@ -551,13 +551,9 @@
     document.getElementById('photoInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file ||!currentUser) return;
-      if (file.size > 2 * 1024 * 1024) {
-        alert('Photo 2MB se chhota hona chahiye');
-        return;
-      }
       try {
         document.getElementById('profileAvatar').innerHTML = '⏳';
-        const base64 = await compressImage(file, 400, 0.7);
+        const base64 = await p4xPhoto(file, 400);
         await updateDoc(doc(db, 'users', currentUser.uid), { photoURL: base64 });
         document.getElementById('profileAvatar').innerHTML = `<img src="${base64}" alt="">`;
         document.getElementById('navProfileIcon').innerHTML = `<img src="${base64}" alt="">`;

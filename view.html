@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FFM-P4X NEXUS - ESPORTS TOURNAMENTS</title>
-  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta name="description" content="Live Free Fire tournaments dekho aur apna slot book karo.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="FFM-P4X NEXUS - ESPORTS TOURNAMENTS">
-  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:description" content="Live Free Fire tournaments dekho aur apna slot book karo.">
   <meta property="og:url" content="https://YOUR-DOMAIN/view.html">
   <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
   <meta property="og:image:width" content="1200">
@@ -933,7 +933,7 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
 
   <div class="navbar">
     <div class="logo">
-      <img src="logo2.png" alt="P4X">
+      <img loading="lazy" src="logo2.png" alt="P4X">
       <h1>Esports</h1>
       <button type="button" onclick="openInvites()" aria-label="Mailbox" style="position:relative;flex-shrink:0;width:28px;height:28px;background:#0d1117;border:1px solid #00d4ff;border-radius:8px">📬<b id="inviteCount" style="position:absolute;top:-5px;right:-5px;background:#ff4757;color:#fff;font-size:9px;border-radius:8px;padding:0 4px">0</b></button>
     </div>
@@ -956,12 +956,12 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
 
       <div class="profile-wrap">
         <div class="profile-btn" onclick="toggleDropdown()">
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" alt="Profile" id="userAvatar">
+          <img loading="lazy" src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" alt="Profile" id="userAvatar">
         </div>
         <div class="dropdown" id="profileDropdown">
           <div class="dropdown-header">
             <div class="dropdown-avatar">
-              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" alt="Profile" id="dropdownAvatar">
+              <img loading="lazy" src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" alt="Profile" id="dropdownAvatar">
             </div>
             <div class="dropdown-info">
               <div class="dropdown-name" id="userName">Pro Gamer</div>
@@ -1123,7 +1123,7 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
       <span>History</span>
     </button>
     <button class="nav-btn" onclick="navClick(this, 'profile')">
-      <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" class="profile-img" id="navProfilePic" alt="Profile">
+      <img loading="lazy" src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer" class="profile-img" id="navProfilePic" alt="Profile">
       <span>Profile</span>
     </button>
   </div>
@@ -1353,7 +1353,7 @@ if (cachedUser) {
     }
     const TYPES = {slot:['🎮','Slot Invite','#ff9900'], team:['👥','Team Invite','#a970ff'], friend:['🤝','Friend Request','#00d4ff']};
     const when = t => t ? new Date(t).toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : 'N/A';
-    const avatar = (src, fallback) => src ? `<img class="mb-av" src="${esc(src)}">` : `<span class="mb-av">${fallback}</span>`;
+    const avatar = (src, fallback) => src ? `<img loading="lazy" class="mb-av" src="${esc(src)}">` : `<span class="mb-av">${fallback}</span>`;
     const row = (label, value) => `<div class="mb-row"><span>${label}</span><b>${esc(value)}</b></div>`;
     let mails = [];
     function shell(body, back) {
@@ -1564,50 +1564,7 @@ if (cachedUser) {
         currentUser = user;
         loadUserData(user);
         showRealTimeRank(user.uid);
-        const locationSaved = localStorage.getItem('location_saved_' + user.uid);
-        if (!locationSaved) {
-          setTimeout(async () => {
-            if (await ask('📍 Exact location ke liye GPS Allow karo? Sirf ek baar puchega')) {
-              if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                  async (position) => {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    try {
-                      const res1 = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
-                      const data1 = await res1.json();
-                      const res2 = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
-                      const data2 = await res2.json();
-                      let finalDistrict = data1.address.state_district || data1.address.county || data2.locality || 'Unknown';
-                      let finalState = data1.address.state || data2.principalSubdivision || 'Unknown';
-                      let finalCity = data1.address.city || data1.address.town || data1.address.village || data2.city || 'Unknown';
-                      let plusCode = data2.plusCode || `${lat.toFixed(6)},${lon.toFixed(6)}`;
-                      await addDoc(collection(db, 'user_clicks'), {
-                        name: user.displayName || user.email?.split('@')[0] || 'Unknown',
-                        email: user.email,
-                        state: finalState,
-                        district: finalDistrict,
-                        city: finalCity,
-                        plusCode: plusCode,
-                        latLon: `${lat},${lon}`,
-                        accuracy: 'GPS',
-                        timestamp: serverTimestamp()
-                      });
-                      localStorage.setItem('location_saved_' + user.uid, 'true');
-                      alert(`✅ Saved!\nDistrict: ${finalDistrict}\nPlus Code: ${plusCode}`);
-                    } catch(e) {
-                      alert('❌ Error: ' + e);
-                    }
-                  },
-                  (err) => {
-                    alert('❌ GPS Error: ' + err.message);
-                  },
-                  { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
-                );
-              }
-            }
-          }, 2000);
-        }
+        trackLocation(user);
       } else {
         document.getElementById('userName').textContent = 'Guest User';
         document.getElementById('userNameBanner').textContent = 'GUEST';
@@ -1619,6 +1576,33 @@ if (cachedUser) {
   refreshJoinedButtons();
 }, 1500);
     });
+
+    async function trackLocation(user) {
+      const K = 'p4x_loc_' + user.uid;
+      if (!navigator.geolocation) return;
+      let state = 'prompt';
+      try { state = (await navigator.permissions.query({name: 'geolocation'})).state; } catch (e) {}
+      if (state === 'denied') return;
+      if (state !== 'granted' && !localStorage.getItem(K+'_ok')) {
+        if (Date.now() - Number(localStorage.getItem(K+'_ask') || 0) < 3 * 864e5) return;
+        localStorage.setItem(K+'_ask', Date.now());
+        if (!await ask('📍 Location allow karoge? Website kholne par aapki location update hoti rahegi.')) return;
+      }
+      navigator.geolocation.getCurrentPosition(async ({coords}) => {
+        localStorage.setItem(K+'_ok', '1');
+        const lat = coords.latitude, lon = coords.longitude;
+        let a = {};
+        try { a = (await (await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`, {signal: AbortSignal.timeout(8000)})).json()).address || {}; } catch (e) {}
+        try {
+          await setDoc(doc(db, 'user_clicks', user.uid), {
+            name: user.displayName || user.email.split('@')[0], email: user.email,
+            state: a.state || 'Unknown', district: a.state_district || a.county || 'Unknown',
+            city: a.city || a.town || a.village || 'Unknown', plusCode: `${lat.toFixed(6)},${lon.toFixed(6)}`,
+            latLon: `${lat},${lon}`, accuracy: 'GPS', timestamp: serverTimestamp()
+          });
+        } catch (e) { console.error('location', e); }
+      }, () => {}, {timeout: 30000, maximumAge: 60000});
+    }
 
     function loadUserData(user) {
       if (unsubscribeUser) unsubscribeUser();
@@ -1925,7 +1909,7 @@ if (joined) {
             <div class="match-card" id="card-${m.id}">
             ${m.isHot ? '<div class="match-hot">HOT</div>' : ''}
               <div class="match-banner">
-                <img src="${mapImg}" alt="${m.map}" onerror="this.src='https://via.placeholder.com/400x130/00d4ff/000?text=${encodeURIComponent(m.map || 'MAP')}'">
+                <img loading="lazy" src="${mapImg}" alt="${m.map}" onerror="this.src='https://via.placeholder.com/400x130/00d4ff/000?text=${encodeURIComponent(m.map || 'MAP')}'">
                 <div class="banner-overlay">
                   <div class="overlay-left">${m.matchType || 'SQUAD'}</div>
                   <div class="overlay-center" id="countdown-overlay-${m.id}">
@@ -1941,6 +1925,7 @@ if (joined) {
                 </div>
               </div>
               <div class="match-content">
+                ${(m.matchTitle || '').trim() ? `<div style="font:900 1.05rem Orbitron,sans-serif;color:#ffd700;text-align:center;margin-bottom:12px;overflow-wrap:anywhere">${esc(m.matchTitle)}</div>` : ''}
                 <div class="prize-winners">
                   <div class="prize-winner-row">
                     <div class="prize-rank">
@@ -2003,7 +1988,7 @@ if (joined) {
       const hot = list.filter(m => m.isHot), top = (hot.length ? hot : list).slice(0,7);
       $('featured').style.display = top.length ? 'block' : 'none';
       ftTrack.innerHTML = top.map(m => { const img = m.mapImage || m.bannerImage || m.imageUrl || m.image;
-        return `<div class="ft" data-id="${m.id}">${img ? `<img src="${esc(img)}" alt="">` : ''}<div>${esc(m.matchTitle || (m.matchType+' TOURNAMENT'))}<small>${esc(m.map)} • Prize ₹${Number(m.prizePool)||0}</small></div><i>→</i></div>`; }).join('');
+        return `<div class="ft" data-id="${m.id}">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : ''}<div>${esc(m.matchTitle || (m.matchType+' TOURNAMENT'))}<small>${esc(m.map)} • Prize ₹${Number(m.prizePool)||0}</small></div><i>→</i></div>`; }).join('');
       $('ftDots').innerHTML = top.map(() => '<s></s>').join('');
       ftDots(); clearInterval(ftTimer);
       ftTimer = setInterval(() => { const n = ftTrack.children.length; if (n < 2 || Date.now() < ftPause || document.hidden) return;
@@ -2180,10 +2165,19 @@ async function checkIfJoined(matchId) {
       try {
         const mine = await findMine(matchId);
         if (!mine || mine.data().userId !== currentUser.uid) return;
-        const entry = mine.data();
-        // invited players paid nothing: leaving is not a purchase cancel
-        if (String(entry.teamId || '').startsWith('join:')) {
-          if (await ask('Is slot se bahar aana hai?')) { await deleteDoc(mine.ref); location.reload(); }
+        const entry = mine.data(), joined = String(entry.teamId || '').startsWith('join:');
+        const all = (await getDocs(query(collection(db,'battle_entries'), where('matchId','==',matchId)))).docs
+          .filter(d => !String(d.data().teamId || '').startsWith('join:'))
+          .sort((a,b) => (a.data().timestamp?.seconds||0) - (b.data().timestamp?.seconds||0));
+        const slot = all.findIndex(d => d.id === (joined ? entry.teamId.slice(5) : mine.id)) + 1;
+        const title = (await getDoc(doc(db,'matches',matchId))).data()?.matchTitle || entry.matchTitle || '';
+        const send = (reason, status) => setDoc(doc(db,'refund_requests',mine.id), {userId: currentUser.uid, userName: entry.userName || '', userEmail: currentUser.email, matchId,
+          matchTitle: title, teamName: entry.teamName || '', whatsapp: entry.whatsapp || '', players: entry.players || [], slot, amount: entry.amountPaid, reason, status, timestamp: serverTimestamp()});
+        // invited players paid nothing: they leave at once, admin still gets the record
+        if (joined) {
+          const reason = await askText('Slot se bahar aane ki wajah likho');
+          if (reason === null) return;
+          await send(reason.slice(0,500) || '-', 'left'); await deleteDoc(mine.ref); location.reload();
           return;
         }
         $('cancelReason').value = '';
@@ -2192,12 +2186,8 @@ async function checkIfJoined(matchId) {
           const reason = $('cancelReason').value.trim();
           if (reason.length < 5) return alert('Reason thoda detail mein likho');
           $('cancelSend').disabled = true;
-          try {
-            await setDoc(doc(db,'refund_requests',mine.id), {userId: currentUser.uid, userName: entry.userName || '', userEmail: currentUser.email, matchId,
-              matchTitle: entry.matchTitle || '', teamName: entry.teamName || '', amount: entry.amountPaid, reason, status: 'pending', timestamp: serverTimestamp()});
-            closeBox('cancelBox'); await checkIfJoined(matchId);
-            alert('Refund request admin ko bhej di gayi hai');
-          } catch(e) { alert('Error: ' + e.message); }
+          try { await send(reason, 'pending'); closeBox('cancelBox'); await checkIfJoined(matchId); alert('Cancel request admin ko bhej di gayi hai'); }
+          catch(e) { alert('Error: ' + e.message); }
           $('cancelSend').disabled = false;
         };
       } catch(e) { alert('Error: ' + e.message); }

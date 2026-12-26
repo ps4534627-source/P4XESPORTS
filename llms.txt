@@ -1,0 +1,20 @@
+# FFM-P4X Esports Community
+> Free Fire esports tournament website from India. Website language: Hinglish.
+
+- Tournaments: Solo, Duo and Squad matches, single or multiple matches, with map, time, venue and prize pool.
+- Slot purchase: players book a slot with INR wallet balance; cancellation needs a reason and admin approval.
+- Wallet: players pay by UPI and submit the UTR number; only the admin adds money.
+- Diamonds: part of match prizes.
+- Teams: create a team, invite friends, use it in the battle room.
+- Profile, referral code, match history, global rank and leaderboards.
+
+## Pages
+- https://YOUR-DOMAIN/: Login ya signup karke Free Fire tournaments join karo.
+- https://YOUR-DOMAIN/view.html: Live Free Fire tournaments dekho aur apna slot book karo.
+- https://YOUR-DOMAIN/Team.html: Apni Free Fire team banao aur players invite karo.
+- https://YOUR-DOMAIN/profile.html: Apni player profile, stats aur referral code dekho.
+- https://YOUR-DOMAIN/rank.html: Top 99 players ki global ranking dekho.
+- https://YOUR-DOMAIN/leaderboard.html: State, district aur college wise leaderboard.
+- https://YOUR-DOMAIN/history.html: Apne matches ka history aur prizes dekho.
+- https://YOUR-DOMAIN/wallet.html: P4X wallet: balance aur UPI se money add request.
+- https://YOUR-DOMAIN/wallet_history.html: Wallet ke saare transactions dekho.

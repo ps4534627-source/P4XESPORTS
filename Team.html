@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Team - FFM-P4X NEXUS</title>
-  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta name="description" content="Apni Free Fire team banao aur players invite karo.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FFM-P4X Esports">
   <meta property="og:title" content="Team - FFM-P4X NEXUS">
-  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:description" content="Apni Free Fire team banao aur players invite karo.">
   <meta property="og:url" content="https://YOUR-DOMAIN/Team.html">
   <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
   <meta property="og:image:width" content="1200">
@@ -388,14 +388,14 @@ body { font-family:'Rajdhani',sans-serif; background:#0d1117; color:#fff; min-he
     <label class="upload-label">Background Cover</label>
     <div class="upload-box" id="bgUpload" onclick="document.getElementById('bgInput').click()">
       <input type="file" id="bgInput" accept="image/*" style="display:none" onchange="previewImage(this,'bgUpload','bgPreview')">
-      <img id="bgPreview"><div class="upload-text"><div class="icon">🖼️</div><div>Click to upload</div></div>
+      <img loading="lazy" id="bgPreview"><div class="upload-text"><div class="icon">🖼️</div><div>Click to upload</div></div>
     </div>
   </div>
   <div class="upload-section">
     <label class="upload-label">Team Logo / DP</label>
     <div class="upload-box dp-upload" id="dpUpload" onclick="document.getElementById('dpInput').click()">
       <input type="file" id="dpInput" accept="image/*" style="display:none" onchange="previewImage(this,'dpUpload','dpPreview')">
-      <img id="dpPreview"><div class="upload-text"><div class="icon">👤</div><div>Upload</div></div>
+      <img loading="lazy" id="dpPreview"><div class="upload-text"><div class="icon">👤</div><div>Upload</div></div>
     </div>
   </div>
   <div class="input-group"><label class="input-label">Team Name *</label><input type="text" class="popup-input" id="teamName" placeholder="Enter team name" maxlength="30"></div>
@@ -610,7 +610,7 @@ function listenToMyUser() {
       if (!requestUnsub) watchMyRequests(); else queueJoinCheck();
       if (myData.photoURL) {
         const icon = document.getElementById('navProfileIcon');
-        if (icon) icon.innerHTML = '<img src="' + myData.photoURL + '" alt="" style="width:100%;height:100%;object-fit:cover;">';
+        if (icon) icon.innerHTML = '<img loading="lazy" src="' + myData.photoURL + '" alt="" style="width:100%;height:100%;object-fit:cover;">';
       }
       const newTeamId = myData.teamId || null;
       if (newTeamId !== myTeamId) {
@@ -793,7 +793,7 @@ async function renderTeamView() {
   document.getElementById('teamUsernameDisplay').textContent = '@' + (currentTeam.teamUsername || '').replace(/^@/, '');
   if (currentTeam.teamCover) document.getElementById('teamCover').style.backgroundImage = "url('" + currentTeam.teamCover + "')";
   const dp = document.getElementById('teamDp');
-  dp.innerHTML = currentTeam.teamLogo ? ('<img src="' + currentTeam.teamLogo + '">') : '👥';
+  dp.innerHTML = currentTeam.teamLogo ? ('<img loading="lazy" src="' + currentTeam.teamLogo + '">') : '👥';
 
   // ✅ Logo & Cover edit buttons — only for owner
   const logoBtn = document.getElementById('logoEditBtn');
@@ -828,7 +828,7 @@ async function renderTeamView() {
     const u = userCache[m.uid] || {};
     const memberIsOwner = m.uid === currentTeam.ownerUid;
     const online = !!u.online;
-    const photo = u.photoURL ? ('<img src="' + u.photoURL + '">') : '👤';
+    const photo = u.photoURL ? ('<img loading="lazy" src="' + u.photoURL + '">') : '👤';
     const name = u.name || 'Player';
     const role = roleOf(m);
     const canEditRole = isOwner || m.uid === currentUser.uid;
@@ -869,7 +869,7 @@ async function renderJoinRequests(uids) {
   uids.forEach((uid, i) => {
     let u = {};
     if (userDocs[i].status === 'fulfilled' && userDocs[i].value.exists()) u = userDocs[i].value.data();
-    const photo = u.photoURL ? ('<img src="' + u.photoURL + '">') : '👤';
+    const photo = u.photoURL ? ('<img loading="lazy" src="' + u.photoURL + '">') : '👤';
     const div = document.createElement('div');
     div.className = 'request-item';
     div.innerHTML =
@@ -901,13 +901,13 @@ window.openTeamPopup = async function(teamId) {
     const isFull = memberCount >= MAX_MEMBERS;
     const alreadyInTeam = !!myTeamId;
     const uDocs = await Promise.allSettled(members.map(m => getDoc(doc(db, 'users', m.uid))));
-    const coverHtml = team.teamCover ? '<img src="' + team.teamCover + '" class="team-popup-cover" onerror="this.style.display=\'none\'">' : '<div class="team-popup-cover"></div>';
-    const logoHtml = team.teamLogo ? '<img src="' + team.teamLogo + '">' : '👥';
+    const coverHtml = team.teamCover ? '<img loading="lazy" src="' + team.teamCover + '" class="team-popup-cover" onerror="this.style.display=\'none\'">' : '<div class="team-popup-cover"></div>';
+    const logoHtml = team.teamLogo ? '<img loading="lazy" src="' + team.teamLogo + '">' : '👥';
     let membersHtml = '';
     members.forEach((m, i) => {
       let u = {};
       if (uDocs[i].status === 'fulfilled' && uDocs[i].value.exists()) u = uDocs[i].value.data();
-      const photo = u.photoURL ? '<img src="' + u.photoURL + '">' : '👤';
+      const photo = u.photoURL ? '<img loading="lazy" src="' + u.photoURL + '">' : '👤';
       const role = (m.uid === team.ownerUid) ? 'IGL' : (m.role || 'Default');
       membersHtml += '<div class="team-popup-member" onclick="openQuickCard(\'' + m.uid + '\')">' +
         '<div class="team-popup-member-av">' + photo + '</div>' +
@@ -962,7 +962,7 @@ window.searchTeams = async function(qstr) {
         const count = Number(t.memberCount || 0);
         const requested = (t.joinRequests || []).includes(currentUser.uid);
         const full = count >= MAX_MEMBERS;
-        const logo = t.teamLogo ? ('<img src="' + t.teamLogo + '">') : '👥';
+        const logo = t.teamLogo ? ('<img loading="lazy" src="' + t.teamLogo + '">') : '👥';
         const div = document.createElement('div');
         div.className = 'team-result';
         div.innerHTML = '<div class="team-result-avatar" onclick="openTeamPopup(\'' + t.id + '\')">' + logo + '</div>' +
@@ -1008,9 +1008,9 @@ window.loadRandomTeams = async function() {
         const requested = (t.joinRequests || []).includes(currentUser.uid);
         const card = document.createElement('div'); card.className = 'random-card';
         const coverHtml = t.teamCover
-          ? '<img class="random-card-cover" src="' + t.teamCover + '" onerror="this.style.display=\'none\'" onclick="openTeamPopup(\'' + t.id + '\')">'
+          ? '<img loading="lazy" class="random-card-cover" src="' + t.teamCover + '" onerror="this.style.display=\'none\'" onclick="openTeamPopup(\'' + t.id + '\')">'
           : '<div class="random-card-cover" onclick="openTeamPopup(\'' + t.id + '\')"></div>';
-        const logoHtml = t.teamLogo ? '<img src="' + t.teamLogo + '">' : '👥';
+        const logoHtml = t.teamLogo ? '<img loading="lazy" src="' + t.teamLogo + '">' : '👥';
         card.innerHTML = coverHtml + '<div class="random-card-body"><div class="random-card-logo-row" onclick="openTeamPopup(\'' + t.id + '\')">' +
           '<div class="random-card-logo">' + logoHtml + '</div><div style="min-width:0;"><div class="random-card-name">' + (t.teamName || 'Team') + '</div>' +
           '<div class="random-card-members">' + count + '/5 Members</div></div></div>' +
@@ -1054,7 +1054,7 @@ async function loadInvites() {
       if (teamDocs[i].status !== 'fulfilled' || !teamDocs[i].value.exists()) return;
       const team = { id: teamDocs[i].value.id, ...teamDocs[i].value.data() };
       const count = Number(team.memberCount || 0);
-      const logoHtml = team.teamLogo ? '<img src="' + team.teamLogo + '">' : '👥';
+      const logoHtml = team.teamLogo ? '<img loading="lazy" src="' + team.teamLogo + '">' : '👥';
       const card = document.createElement('div'); card.className = 'invite-card'; card.id = 'invite-' + teamId;
       card.innerHTML = '<div class="invite-logo" onclick="openTeamPopup(\'' + teamId + '\')">' + logoHtml + '</div>' +
         '<div class="invite-info"><div class="invite-name" onclick="openTeamPopup(\'' + teamId + '\')">' + (team.teamName || 'Team') + '</div>' +
@@ -1091,16 +1091,14 @@ window.openCreatePopup = function() {
   showPopup('createPopup', 'createOverlay');
 }
 window.closeCreatePopup = function() { hidePopup('createPopup', 'createOverlay'); }
-window.previewImage = function(input, boxId, imgId) {
+window.previewImage = async function(input, boxId, imgId) {
   const file = input.files[0]; if (!file) return;
-  if (file.size > 2 * 1024 * 1024) { showToast('Image 2MB se chhota hona chahiye', true); return; }
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById(imgId).src = e.target.result;
+  try {
+    const data = await p4xPhoto(file, imgId === 'bgPreview' ? 1200 : 400);
+    document.getElementById(imgId).src = data;
     document.getElementById(boxId).classList.add('has-image');
-    if (imgId === 'bgPreview') createBgData = e.target.result; else createDpData = e.target.result;
-  };
-  reader.readAsDataURL(file);
+    if (imgId === 'bgPreview') createBgData = data; else createDpData = data;
+  } catch (e) { showToast(e.message, true); }
 }
 window.submitCreateTeam = async function() {
   const name = document.getElementById('teamName').value.trim();
@@ -1395,24 +1393,22 @@ function compressTeamImage(file, maxSize, quality) {
 }
 window.handleTeamLogoChange = async function(input) {
   const file = input.files[0]; if (!file || !currentTeam || !isOwner) return;
-  if (file.size > 2 * 1024 * 1024) { showToast('Image 2MB se chhota hona chahiye', true); return; }
   try {
-    const base64 = await compressTeamImage(file, 400, 0.7);
+    const base64 = await p4xPhoto(file, 400);
     await updateDoc(doc(db, 'teams', currentTeam.id), { teamLogo: base64 });
-    document.getElementById('teamDp').innerHTML = '<img src="' + base64 + '">';
+    document.getElementById('teamDp').innerHTML = '<img loading="lazy" src="' + base64 + '">';
     showToast('Team logo updated! ✅');
-  } catch (e) { console.error(e); showToast('Logo update failed', true); }
+  } catch (e) { console.error(e); showToast(e.message || 'Logo update failed', true); }
   input.value = '';
 }
 window.handleTeamCoverChange = async function(input) {
   const file = input.files[0]; if (!file || !currentTeam || !isOwner) return;
-  if (file.size > 2 * 1024 * 1024) { showToast('Image 2MB se chhota hona chahiye', true); return; }
   try {
-    const base64 = await compressTeamImage(file, 800, 0.7);
+    const base64 = await p4xPhoto(file, 1200);
     await updateDoc(doc(db, 'teams', currentTeam.id), { teamCover: base64 });
     document.getElementById('teamCover').style.backgroundImage = "url('" + base64 + "')";
     showToast('Team cover updated! ✅');
-  } catch (e) { console.error(e); showToast('Cover update failed', true); }
+  } catch (e) { console.error(e); showToast(e.message || 'Cover update failed', true); }
   input.value = '';
 }
 
@@ -1549,7 +1545,7 @@ async function renderFriendRequests() {
   let html = '';
   reqs.forEach((uid, i) => {
     let u = {}; if (docs[i].status === 'fulfilled' && docs[i].value.exists()) u = docs[i].value.data();
-    const photo = u.photoURL ? ('<img src="' + u.photoURL + '">') : '👤';
+    const photo = u.photoURL ? ('<img loading="lazy" src="' + u.photoURL + '">') : '👤';
     html += '<div class="user-result"><div class="user-avatar" onclick="openQuickCard(\'' + uid + '\')">' + photo + '</div>' +
       '<div class="user-info"><div class="user-name" onclick="openQuickCard(\'' + uid + '\')">' + (u.name || 'Player') + '</div></div>' +
       '<div class="user-actions"><button class="invite-btn-sm" onclick="acceptFriend(\'' + uid + '\')">✓</button>' +
@@ -1558,7 +1554,7 @@ async function renderFriendRequests() {
   results.innerHTML = html;
 }
 function userRowHtml(uid, u, isFriend) {
-  const photo = u.photoURL ? ('<img src="' + u.photoURL + '">') : '👤';
+  const photo = u.photoURL ? ('<img loading="lazy" src="' + u.photoURL + '">') : '👤';
   const inTeam = (currentTeam?.memberUids || []).includes(uid);
   const canInvite = Boolean(isOwner && currentTeam && !inTeam);
   const inviteBtn = canInvite
@@ -1662,7 +1658,7 @@ window.openQuickCard = async function(uid) {
     const snap = await getDoc(doc(db, 'users', uid)); if (!snap.exists()) { content.innerHTML = '<div style="text-align:center;padding:20px;color:#ff4757;">User not found</div>'; return; }
     const u = snap.data(); const lvl = LEVEL_TYPES[u.level || 1] || LEVEL_TYPES[1]; const lbTitle = u.equippedLeaderboardTitle;
     const likedBy = u.likedBy || []; const isLiked = likedBy.includes(currentUser.uid); const isOwn = currentUser.uid === uid;
-    content.innerHTML = '<div class="quick-avatar">' + (u.photoURL ? ('<img src="' + u.photoURL + '">') : '👤') + '</div>' +
+    content.innerHTML = '<div class="quick-avatar">' + (u.photoURL ? ('<img loading="lazy" src="' + u.photoURL + '">') : '👤') + '</div>' +
       '<div class="quick-name">' + (u.name || 'Player') + '</div>' +
       (u.college ? ('<div class="quick-college">🎓 ' + u.college + '</div>') : '') +
       '<div class="quick-badges"><div class="quick-badge level"><span>' + lvl.icon + '</span><span>' + lvl.name + '</span></div>' +
