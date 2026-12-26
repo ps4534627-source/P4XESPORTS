@@ -1,39 +1,5 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>
-// hand-drawn game icons replace every emoji, including text added later by scripts
-(()=>{const P=(d,c='#e8e6ef')=>`<path fill="${c}" d="${d}"/>`,L=(d,c='#e8e6ef')=>`<path fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
-const gem=P('M6 3h12l4 6-10 12L2 9z','#2fb8ff')+P('M6 3l2 6h8l2-6z','#aee8ff')+P('M8 9l4 12 4-12z','#6fd3ff'),
-skull=P('M12 2C6 2 3 6 3 11c0 3 2 4 3 5v4h3v-2h2v2h2v-2h2v2h3v-4c1-1 3-2 3-5 0-5-3-9-9-9zM8.500 9a2.200 2.200 0 110 4.400 2.200 2.200 0 010-4.400zm7 0a2.200 2.200 0 110 4.400 2.200 2.200 0 010-4.400z','#f0ede4'),
-cross=L('M12 2v5M12 17v5M2 12h5M17 12h5','#ff7a45')+L('M12 5a7 7 0 100 14 7 7 0 000-14z','#ff7a45'),
-cup=P('M7 3h10v2h4v3c0 3-2 4-4.500 4.500A5 5 0 0113 15.800V18h3v3H8v-3h3v-2.200a5 5 0 01-3.500-3.300C5 12 3 11 3 8V5h4zM5 7v1c0 1 .7 2 2 2.400V7zm12 0v3.400c1.300-.4 2-1.4 2-2.4V7z','#f2b51d'),
-fire=P('M13 2c1 4 6 6 6 12a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-2 1-6 3-9z','#ff7a2f'),
-coin=P('M12 2a10 10 0 100 20 10 10 0 000-20z','#f2b51d')+P('M12 5.500l1.900 4 4.400.6-3.200 3 .8 4.400L12 15.400l-3.900 2.100.8-4.400-3.200-3 4.400-.6z','#fff0b8'),
-crown=P('M3 7l5 4 4-7 4 7 5-4-2 12H5z','#f2b51d'),
-user=P('M12 3a4.500 4.500 0 110 9 4.500 4.500 0 010-9zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7z'),
-team=P('M9 4a3.500 3.500 0 110 7 3.500 3.500 0 010-7zm7.500 1.500a3 3 0 110 6 3 3 0 010-6zM2 20c0-4 3-7 7-7s7 3 7 7zm15.500 0c0-3-1-5-2.500-6.500 4-.8 7 2 7 6.500z'),
-medal=(c)=>P('M6 2h4l2 5 2-5h4l-4 9h-4z','#d8503f')+P('M12 9a6.500 6.500 0 110 13 6.500 6.500 0 010-13z',c),
-pin=P('M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7zm0 4.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z','#ff5a4f'),
-map=L('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'),clock=L('M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2'),
-cash=L('M3 6h18v12H3zM12 9a3 3 0 100 6 3 3 0 000-6z','#9fd46a'),bars=L('M5 20v-7M12 20V4M19 20v-11'),
-mail=L('M3 5h18v14H3zM3 6l9 7 9-7'),cap=P('M12 4l11 5-11 5L1 9zM6 13v4c3 3 9 3 12 0v-4l-6 3z'),bank=L('M3 9l9-5 9 5zM6 10v7M12 10v7M18 10v7M3 20h18'),
-star=P('M12 2l3 7 7 .6-5.300 4.700L18.400 22 12 18l-6.400 4 1.700-7.700L2 9.600 9 9z','#f2b51d'),
-ok=L('M4 12.500l5 5L20 6.500','#8ed04b'),no=L('M6 6l12 12M18 6L6 18','#ff5a4f'),warn=P('M12 3l10 18H2zM11 9v6h2V9zm0 8v2h2v-2z','#f2b51d'),
-gear=L('M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3'),
-bolt=P('M13 2L4 14h6l-1 8 9-12h-6z','#f2b51d'),lock=L('M5 11h14v10H5zM8 11V7a4 4 0 018 0v4'),link=L('M10 14l4-4M8 11l-3 3a3.500 3.500 0 005 5l3-3M16 13l3-3a3.500 3.500 0 00-5-5l-3 3'),
-exit=L('M14 4H5v16h9M10 12h11M17 8l4 4-4 4'),hand=L('M2 12l5-5 5 3 5-3 5 5-7 7-3-2-3 2z'),chat=L('M4 5h16v11H10l-5 4v-4H4z'),plus=L('M12 5v14M5 12h14'),
-up=L('M12 20V5M6 11l6-6 6 6'),swap=L('M4 8h14l-4-4M20 16H6l4 4'),find=L('M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5'),trash=L('M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13','#ff5a4f');
-const M={'💎':gem,'💀':skull,'⚔':cross,'🏆':cup,'🔥':fire,'🪙':coin,'👑':crown,'👤':user,'👥':team,'🥇':medal('#f2b51d'),'🥈':medal('#c9ccd6'),'🥉':medal('#c57a43'),
-'📍':pin,'🗺':map,'⏰':clock,'💰':cash,'📊':bars,'📬':mail,'📭':mail,'📅':clock,'🎓':cap,'🏛':bank,'⭐':star,'🏅':medal('#f2b51d'),'✓':ok,'✔':ok,'✅':ok,'✕':no,'❌':no,'⚠':warn,'❓':find,
-'⚙':gear,'⚡':bolt,'🔒':lock,'🔗':link,'🚪':exit,'🤝':hand,'💬':chat,'🎮':cross,'➕':plus,'⬆':up,'🔄':swap,'🔍':find,'🗑':trash};
-const re=new RegExp('('+Object.keys(M).join('|')+')\uFE0F?','u');
-function paint(node){if(node.nodeType===3){const p=node.parentNode;if(!p||p.closest('script,style,textarea,option,svg'))return;const parts=node.nodeValue.split(new RegExp(re,'gu'));if(parts.length<2)return;
-const f=document.createDocumentFragment();parts.forEach((t,i)=>{if(i%2){const s=document.createElement('span');s.className='gi';s.innerHTML='<svg viewBox="0 0 24 24">'+M[t]+'</svg>';f.appendChild(s)}else if(t)f.appendChild(document.createTextNode(t))});p.replaceChild(f,node)}
-else if(node.nodeType===1){const w=document.createTreeWalker(node,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(paint)}}
-new MutationObserver(list=>list.forEach(m=>{if(m.type==='characterData')paint(m.target);else m.addedNodes.forEach(paint)})).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
-document.addEventListener('DOMContentLoaded',()=>paint(document.body))})();
-</script>
-
 <title>Battle Room - FFM-P4X</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}body{background:#0d1117;color:#fff;font-family:Rajdhani,sans-serif;font-weight:700;padding:10px}
@@ -108,40 +74,6 @@ d.querySelector('p').textContent=msg;const [no,yes]=d.querySelectorAll('button')
 no.onclick=()=>end(input?null:false);yes.onclick=()=>end(input?d.querySelector('input').value:true);document.body.appendChild(d)});
 window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<style>
-/* game-room theme */
-.gi{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0}.gi svg{width:100%;height:100%;display:block}
-body,body *:not(i){font-family:'Barlow Semi Condensed',sans-serif!important;text-shadow:none!important}
-h1,h2,h3,.section-title,.section-title span,.stat-value,.balance-amt,.match-type-t,.overlay-right,.overlay-left,.overlay-countdown-timer,.num,.num *,.join-btn,.view-btn,.cancel-btn,.mb-top span,.welcome h2 *,.clock div,.stop b{font-family:'Teko',sans-serif!important;letter-spacing:.5px}
-body{background:#231f33!important}
-.dlg>div,.tst,.mb,.sheet{background:#2b2740!important;border-color:#55506e!important;box-shadow:0 8px 28px #0008!important}
-body{background:linear-gradient(#3a3152,#1d1a2a) fixed!important}
-a{color:#fff;text-decoration:none;background:#2b2740;padding:4px 14px;border:1px solid #55506e;border-radius:2px}
-.card{background:#1f1c2fcc!important;border:1px solid #474261!important;border-radius:3px!important;padding:8px}
-.card img{height:92px;border-radius:2px;border:1px solid #6b5a2a}h2{color:#f2b51d!important;font-size:24px;line-height:1.1;margin-top:4px}
-.chips{gap:2px 12px;margin-top:2px}.chips span{padding:0;background:none;border:0;color:#cfcbe0}
-.prizes{margin-top:6px;gap:4px}.prizes div{border-radius:2px;background:#2b2740;border:0;padding:3px}
-#timer{color:#fff!important}.label{color:#a9a4c0}.clock div{background:#2b2740;border:0;border-radius:2px;font-size:22px;line-height:1}
-.warn{color:#f2b51d;font-size:12px}
-#slots{gap:8px 10px}
-.slot{display:flex;padding:0!important;border:1px solid #4d4867!important;border-radius:3px!important;background:#2b2740!important;box-shadow:none}
-.slot.short{border-color:#e5484d!important;background:#35222f!important}
-.slot.vteam{border-color:#c99a1e!important;background:linear-gradient(110deg,#2b2740 35%,#4b3d22 50%,#2b2740 65%)!important;background-size:250% 100%!important}
-.slot.vteam.short{border-color:#e5484d!important}
-.num{background:#232034!important;color:#a9a4c0!important;font-size:24px!important;min-width:28px;border-right:1px solid #4d4867;display:flex;align-items:center;justify-content:center}
-.body{flex:1;min-width:0;padding:2px}
-.head{border-radius:0!important;margin-bottom:2px}.head img{border-radius:3px!important;border-color:#c99a1e!important}
-.p,.p.plus,.p[data-user]{position:relative;height:36px!important;margin:0 0 2px;background:#383450!important;border:1px solid #4f4a6b;border-radius:0 0 7px 0!important;justify-content:center!important;text-align:center}
-.p.me{background:#6a4a33!important;border-color:#a8743f}.p.me::before{content:'';position:absolute;left:0;bottom:0;border-left:9px solid #f2b51d;border-top:9px solid transparent}
-.p[data-user] span.nm{flex:0 0 100%!important;padding:0 16px;font-size:13px}
-.p[data-user] .dots{position:absolute;right:1px;top:7px}
-.p.plus{background:#26233a!important;justify-content:center;display:flex;align-items:center;color:#8d88a8;font-size:20px}
-.role{color:#9ad7ff}.tag{color:#8ed04b}
-.sheet{border-radius:6px 6px 0 0!important}.stop{color:#f2b51d!important}
-#pick button,#pick input,#pick .row,#pick .tabs,#pick .row .av{border-radius:3px!important}
-#pick .tabs button.on,#pick button[data-act=invite],#pick button[data-act=accept],#pick button[data-act=bring5]{background:#f2b51d!important;color:#1d1a2a!important;border:0!important}
-</style>
 </head><body>
 <a href="view.html">← BACK</a><div id="info" class="card">Loading...</div>
 <div class="card"><div id="timer"></div></div>
@@ -236,7 +168,7 @@ function slots() {
       // verified only for a real account that was actually connected
       const ok = !!(p.userId && prof[p.userId] && (p.joined || (solo ? p.userId === e.userId : e.isTeamConnected)));
       const lead = p.userId && p.userId === leaderOf(e);
-      html += `<div class="p ${p.userId===me?'me':''}" data-user="${ok ? esc(p.userId) : ''}"><span class="nm">${lead?'👑 ':''}${esc(p.name)}</span><span class="role">${esc(p.userId ? roleOf(p.userId) : '')}</span><span class="tag ${ok?'':'no'}">${ok?'✔ Verified':'Non-Verified'}</span>${leaderOf(e) === me ? `<b class="dots" data-menu="${i},${j}">⋮</b>` : ''}</div>`;
+      html += `<div class="p" data-user="${ok ? esc(p.userId) : ''}"><span class="nm">${lead?'👑 ':''}${esc(p.name)}</span><span class="role">${esc(p.userId ? roleOf(p.userId) : '')}</span><span class="tag ${ok?'':'no'}">${ok?'✔ Verified':'Non-Verified'}</span>${leaderOf(e) === me ? `<b class="dots" data-menu="${i},${j}">⋮</b>` : ''}</div>`;
     }
     if (e && filledCount(e) < size) html += `<div class="tag no">⚠ Squad incomplete (${filledCount(e)}/${size})</div>`;
     html += '</div></div>';
