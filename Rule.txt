@@ -27,6 +27,13 @@ function isTeamOwnerAfter(teamId) {
          getAfter(/databases/$(database)/documents/teams/$(teamId)).data.ownerUid == request.auth.uid;
 }
 
+// Room slot leader: real team owner for connected teams, else buyer / chosen leader
+function isSlotLeader(d) {
+  return d.isTeamConnected == true
+    ? get(/databases/$(database)/documents/teams/$(d.teamId)).data.ownerUid == request.auth.uid
+    : d.get('roomLeader', d.userId) == request.auth.uid;
+}
+
 // USERS
 match /users/{userId} {
   allow read: if true;
@@ -40,6 +47,7 @@ match /users/{userId} {
               && request.resource.data.matches == 0
               && request.resource.data.rank == 0
               && request.resource.data.p4x_coins == 0
+              && request.resource.data.get('pforestCoin', 0) == 0
               && (!('teamId' in request.resource.data) || request.resource.data.teamId == null);
 
   allow update: if request.auth != null && (
@@ -64,7 +72,11 @@ match /users/{userId} {
           'matches',
           'wallet',
           'p4x_coins',
-          'teamId'
+          'teamId',
+          'pforestCoin',
+          'globalRank',
+          'damage',
+          'winrate'
         ])
       &&
       request.resource.data.diff(resource.data)
@@ -117,12 +129,15 @@ match /users/{userId} {
       isOwner(userId)
       &&
       request.resource.data.diff(resource.data)
-        .changedKeys()
+        .affectedKeys()
         .hasOnly([
           'teamId',
           'teamInvites',
           'balance'
         ])
+      // balance can only go DOWN (fees), never up
+      && request.resource.data.get('balance', 0) <= resource.data.get('balance', 0)
+      && request.resource.data.get('balance', 0) >= 0
     )
 
     ||
@@ -262,7 +277,11 @@ match /utrRequests/{reqId} {
   allow create: if request.auth != null
                 && request.resource.data.uid == request.auth.uid
                 && request.resource.data.status == "pending"
+                && request.resource.data.amount is number
                 && request.resource.data.amount >= 10
+                && request.resource.data.amount <= 10000
+                && request.resource.data.email == request.auth.token.email
+                && request.resource.data.utr.matches('[0-9]{12}')
                 && request.resource.data.utr.size() == 12
                 && request.resource.data.keys().hasOnly([
                   'uid',
@@ -282,21 +301,13 @@ match /matches/{matchId} {
   allow update: if isAdmin()
   ||
   (
+    // slot count goes up only together with a new entry of your own
     request.auth != null
-    &&
-    request.resource.data.diff(resource.data)
-      .changedKeys()
-      .hasOnly(['currentSlots'])
-    &&
-    request.resource.data.currentSlots >= 0
-    &&
-    (
-      request.resource.data.currentSlots == resource.data.currentSlots + 1
-      ||
-      request.resource.data.currentSlots == resource.data.currentSlots - 1
-    )
-    &&
-    request.resource.data.currentSlots <= resource.data.maxSlots
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentSlots'])
+    && request.resource.data.currentSlots == resource.data.currentSlots + 1
+    && request.resource.data.currentSlots <= resource.data.maxSlots
+    && !exists(/databases/$(database)/documents/battle_entries/$(request.auth.uid + '_' + matchId))
+    && existsAfter(/databases/$(database)/documents/battle_entries/$(request.auth.uid + '_' + matchId))
   );
 }
 
@@ -318,7 +329,15 @@ match /battle_entries/{entryId} {
                       request.resource.data.matchId
                     )
                  && request.resource.data.status == "confirmed"
-                 && request.resource.data.amountPaid >= 0 // CHANGED: allow free entries
+                 && (
+                      // invited friend: free entry
+                      (request.resource.data.get('teamId', '').matches('join:.*') && request.resource.data.amountPaid == 0)
+                      ||
+                      // paid entry: real fee must leave the wallet in the same transaction
+                      (request.resource.data.amountPaid == get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.get('entryFeeINR', 0)
+                       && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('balance', 0)
+                          == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('balance', 0) - request.resource.data.amountPaid)
+                    )
                  && request.resource.data.players.size() >= 1
                  && request.resource.data.players.size() <= 5 // CHANGED: 5th = extra player
                  && request.resource.data.teamName.size() >= 3
@@ -356,11 +375,20 @@ match /battle_entries/{entryId} {
   allow delete: if request.auth != null
                  &&
                  (
+                   isAdmin()
+                   ||
                    request.auth.uid == resource.data.userId
                    ||
-                   isAdmin()
+                   // slot leader can remove an invited player
+                   (resource.data.get('teamId', '').matches('join:.*') &&
+                    isSlotLeader(get(/databases/$(database)/documents/battle_entries/$(resource.data.teamId.split(':')[1])).data))
                  );
-  allow update: if isAdmin();
+  allow update: if isAdmin() || (
+                   request.auth != null
+                   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'sub', 'roomLeader'])
+                   && request.resource.data.players.size() <= 5
+                   && isSlotLeader(resource.data)
+                 );
 }
 
 // BATTLE TEAM SLOTS (ADDED) — prevents the same team joining the same battle twice.

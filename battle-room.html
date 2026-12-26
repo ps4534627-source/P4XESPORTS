@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Battle Room - FFM-P4X</title>
+  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FFM-P4X Esports">
+  <meta property="og:title" content="Battle Room - FFM-P4X">
+  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:url" content="https://YOUR-DOMAIN/battle-room.html">
+  <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="p4x.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}body{background:#0d1117;color:#fff;font-family:Rajdhani,sans-serif;font-weight:700;padding:10px}
 .card{background:#161b22;border:2px solid #00d4ff;border-radius:12px;padding:10px;margin-bottom:10px;font-size:13px}
@@ -82,6 +93,8 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
 <div id="pick"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+    function p4xApp(a) { if (window.P4X_KEY) initializeAppCheck(a, {provider: new ReCaptchaV3Provider(window.P4X_KEY), isTokenAutoRefreshEnabled: true}); return a; }
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, getDocs, updateDoc, arrayUnion, arrayRemove, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
@@ -93,7 +106,7 @@ const firebaseConfig = {
       appId: "1:796835743313:web:e4356f63c3d1d51b605a70"
     };
 
-    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+    const app = p4xApp(initializeApp(firebaseConfig)), auth = getAuth(app), db = getFirestore(app);
 const id = new URLSearchParams(location.search).get('id'), $ = x => document.getElementById(x);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 let match, entries = [], started = false, me, rows = [];

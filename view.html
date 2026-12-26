@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FFM-P4X NEXUS - ESPORTS TOURNAMENTS</title>
+  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FFM-P4X Esports">
+  <meta property="og:title" content="FFM-P4X NEXUS - ESPORTS TOURNAMENTS">
+  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:url" content="https://YOUR-DOMAIN/view.html">
+  <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="p4x.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&family=Exo+2:wght@700;800&display=swap');
@@ -845,6 +856,17 @@
   .mb-btns{display:flex;gap:10px;margin-top:14px}.mb-btns button{flex:1;padding:12px;border-radius:12px;border:1px solid #ff4757;background:transparent;color:#ff4757;font:900 .75rem Orbitron,sans-serif}
   .mb-btns .ok{border:none;background:linear-gradient(90deg,#00ff88,#00d4ff);color:#04121c}
   #cancelBox textarea{width:100%;height:110px;padding:10px;background:#080c14;color:#fff;border:1px solid #00d4ff55;border-radius:12px;font:inherit;user-select:text;-webkit-user-select:text}
+    .logo img{width:46px;height:46px}.logo h1{font-size:1.5rem;flex:0 1 auto}.logo button{margin-left:auto}
+  @media(max-width:420px){.logo img{width:38px;height:38px}.logo h1{font-size:1.12rem}.navbar .level-badge{padding:4px}}
+  @media(max-width:340px){.logo img{width:30px;height:30px}.logo h1{font-size:.85rem}}
+  .stats{gap:8px;margin-bottom:24px}.stat-card{padding:7px 12px}.stat-header{margin-bottom:0}.stat-icon{font-size:1.1rem}.stat-icon::before{width:24px;height:24px}
+  .stat-label{margin:0}.stat-value{font-size:1.1rem!important;line-height:1.3}.stat-subtext{margin:0;font-size:.6rem}
+  #featured{margin:0 -15px 18px;display:none}.ft-head{display:flex;justify-content:space-between;padding:0 18px 10px;font-size:1.35rem}.ft-head b:last-child{cursor:pointer;padding:0 8px}
+  #ftTrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 11%;scrollbar-width:none}#ftTrack::-webkit-scrollbar{display:none}
+  .ft{position:relative;flex:0 0 100%;max-width:520px;aspect-ratio:10/7;scroll-snap-align:center;border-radius:20px;overflow:hidden;border:1px solid #ffffff33;background:linear-gradient(135deg,#263352,#0b0f19);cursor:pointer}
+  .ft img{width:100%;height:100%;object-fit:cover}.ft div{position:absolute;inset:auto 0 0;padding:40px 70px 16px 18px;background:linear-gradient(transparent,#000d);font:900 1.1rem Orbitron,sans-serif;color:#ffb38a}.ft small{display:block;color:#fff;font:700 .85rem Rajdhani,sans-serif}
+  .ft i{position:absolute;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;background:#ffb38a;color:#1a1410;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+  #ftDots{display:flex;justify-content:center;gap:9px;margin-top:12px}#ftDots s{width:8px;height:8px;border-radius:8px;background:#8d86a8;transition:.3s}#ftDots s.on{width:12px;height:12px;margin-top:-2px;background:#fff}
   </style>
 <script>
 // own toast + dialog instead of browser popups
@@ -985,6 +1007,7 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
   </div>
 
   <div class="container">
+    <div id="featured"><div class="ft-head"><b>Featured for you</b><b onclick="matchesGrid.scrollIntoView({behavior:'smooth'})">&gt;</b></div><div id="ftTrack"></div><div id="ftDots"></div></div>
     <div class="welcome">
       <h2>WELCOME BACK, <span id="userNameBanner" style="color: #00d4ff;">CHAMPION</span></h2>
       <p>⚡ SYSTEM ONLINE // READY TO DOMINATE</p>
@@ -1148,6 +1171,8 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+    function p4xApp(a) { if (window.P4X_KEY) initializeAppCheck(a, {provider: new ReCaptchaV3Provider(window.P4X_KEY), isTokenAutoRefreshEnabled: true}); return a; }
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getDocs, addDoc, serverTimestamp, runTransaction, arrayRemove, arrayUnion, writeBatch, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1160,7 +1185,7 @@ window.ask=msg=>dialog(msg);window.askText=msg=>dialog(msg,true)})();
       appId: "1:796835743313:web:e4356f63c3d1d51b605a70"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = p4xApp(initializeApp(firebaseConfig));
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -1855,6 +1880,7 @@ if (joined) {
       onSnapshot(q, (querySnapshot) => {
         if (querySnapshot.empty) {
           matchesGrid.innerHTML = '<div class="no-matches">Abhi koi live tournament nahi hai</div>';
+          renderSlider([]);
           return;
         }
         const matches = [];
@@ -1939,11 +1965,12 @@ if (joined) {
                   </div>
                 </div>
                 <div class="match-info">
+                  <div class="info-row"><span class="info-label">🎯 MATCHES</span><span class="info-value">${m.matchCount > 1 ? Number(m.matchCount)+' Matches (Multiple)' : '1 Match'}</span></div>
                   <div class="info-row"><span class="info-label">🗺️ MAP</span><span class="info-value">${m.map || 'N/A'}</span></div>
                   <div class="info-row venue"><span class="info-label">📍 VENUE</span><span class="info-value">${m.venue || 'Online'}</span></div>
                   <div class="info-row"><span class="info-label">⏰ TIME</span><span class="info-value">${dt}</span></div>
                   <div class="info-row entry-fee"><span class="info-label">💰 ENTRY</span><span class="info-value">${feeText}</span></div>
-                  <div class="info-row"><span class="info-label">👥 PLAYERS</span><span class="info-value">${m.currentSlots || 0}/${m.maxSlots || 0}</span></div>
+                  <div class="info-row"><span class="info-label">👥 SLOTS</span><span class="info-value">${m.currentSlots || 0}/${m.maxSlots || 0}</span></div>
                 </div>
                 <div class="match-description ${descClass}">${m.description || ''}</div>
                 <div class="progress-wrap">
@@ -1957,12 +1984,32 @@ if (joined) {
             </div>`;
         });
         matchesGrid.innerHTML = html;
+        renderSlider(matches);
         matches.forEach(m => {
           startCountdown(m.id, m.matchDateTime?.toDate ? m.matchDateTime.toDate().getTime() : 0);
           checkIfJoined(m.id);
         });
       });
     }
+
+    let ftTimer, ftPause = 0;
+    const ftTrack = $('ftTrack');
+    const ftIndex = () => { const mid = ftTrack.scrollLeft + ftTrack.clientWidth/2; let best = 0, d = 1e9;
+      [...ftTrack.children].forEach((c,i) => { const x = Math.abs(c.offsetLeft - ftTrack.offsetLeft + c.offsetWidth/2 - mid); if (x < d) { d = x; best = i; } }); return best; };
+    const ftDots = () => [...$('ftDots').children].forEach((s,i) => s.classList.toggle('on', i === ftIndex()));
+    ftTrack.addEventListener('scroll', ftDots, {passive:true});
+    ['touchstart','pointerdown','wheel'].forEach(e => ftTrack.addEventListener(e, () => ftPause = Date.now()+6000, {passive:true}));
+    function renderSlider(list) {
+      const hot = list.filter(m => m.isHot), top = (hot.length ? hot : list).slice(0,7);
+      $('featured').style.display = top.length ? 'block' : 'none';
+      ftTrack.innerHTML = top.map(m => { const img = m.mapImage || m.bannerImage || m.imageUrl || m.image;
+        return `<div class="ft" data-id="${m.id}">${img ? `<img src="${esc(img)}" alt="">` : ''}<div>${esc(m.matchTitle || (m.matchType+' TOURNAMENT'))}<small>${esc(m.map)} • Prize ₹${Number(m.prizePool)||0}</small></div><i>→</i></div>`; }).join('');
+      $('ftDots').innerHTML = top.map(() => '<s></s>').join('');
+      ftDots(); clearInterval(ftTimer);
+      ftTimer = setInterval(() => { const n = ftTrack.children.length; if (n < 2 || Date.now() < ftPause || document.hidden) return;
+        const c = ftTrack.children[(ftIndex()+1)%n]; ftTrack.scrollTo({left: c.offsetLeft - ftTrack.offsetLeft - (ftTrack.clientWidth - c.offsetWidth)/2, behavior:'smooth'}); }, 3500);
+    }
+    ftTrack.onclick = e => { const c = e.target.closest('.ft'); if (c) document.getElementById('card-'+c.dataset.id)?.scrollIntoView({behavior:'smooth', block:'center'}); };
 
     function updatePlayerFields() {
 
@@ -2035,13 +2082,14 @@ if (joined) {
         : `PAY ${currentMatchData.entryFeeP4X} P4X Coins & JOIN`;
     }
 
-    window.openConfirmPopup = function() {
+    window.openConfirmPopup = async function() {
       const team = document.getElementById('teamName').value.trim();
       const phone = document.getElementById('whatsapp').value.trim();
       let players;
       try { players = collectPlayers(); } catch(e) { return alert(e.message); }
       const solo = typeOf()==='SOLO';
       if ((!solo && team.length < 3) || phone.length < 10) return alert('Team Name (3+ letters) aur 10 digit WhatsApp bhar de');
+      if (!await p4xGuard('join')) return;
       formData = { team: solo ? (players[0].name + ' (Solo)').slice(0,25) : team, phone, players };
       const amountText = currentPayment === 'inr' 
         ? `Pay ₹${currentMatchData.entryFeeINR}` 

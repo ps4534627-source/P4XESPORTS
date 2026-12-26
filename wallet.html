@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FFM-P4X Wallet</title>
+  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FFM-P4X Esports">
+  <meta property="og:title" content="FFM-P4X Wallet">
+  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:url" content="https://YOUR-DOMAIN/wallet.html">
+  <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="p4x.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
@@ -271,6 +282,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check.js";
+    function p4xApp(a) { if (window.P4X_KEY) initializeAppCheck(a, {provider: new ReCaptchaV3Provider(window.P4X_KEY), isTokenAutoRefreshEnabled: true}); return a; }
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, collection, addDoc, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 
@@ -283,7 +296,7 @@
       appId: "1:796835743313:web:e4356f63c3d1d51b605a70"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = p4xApp(initializeApp(firebaseConfig));
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -387,6 +400,7 @@
       if (amount < 10) { msg.innerHTML = "<p class='error'>❌ Minimum ₹10 required</p>"; return; }
       if (utr.length !== 12 || isNaN(utr)) { msg.innerHTML = "<p class='error'>❌ Enter valid 12-digit UTR</p>"; return; }
 
+      if (!await p4xGuard('utr')) return;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
       msg.innerHTML = "";

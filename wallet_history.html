@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wallet History - FFM-P4X</title>
+  <meta name="description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FFM-P4X Esports">
+  <meta property="og:title" content="Wallet History - FFM-P4X">
+  <meta property="og:description" content="Free Fire esports tournaments. Join karo, khelo aur prize jeeto.">
+  <meta property="og:url" content="https://YOUR-DOMAIN/wallet_history.html">
+  <meta property="og:image" content="https://YOUR-DOMAIN/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="p4x.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap');
@@ -301,6 +312,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+    function p4xApp(a) { if (window.P4X_KEY) initializeAppCheck(a, {provider: new ReCaptchaV3Provider(window.P4X_KEY), isTokenAutoRefreshEnabled: true}); return a; }
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, query, where, onSnapshot, doc, getDoc, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -313,7 +326,7 @@
       appId: "1:796835743313:web:e4356f63c3d1d51b605a70"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = p4xApp(initializeApp(firebaseConfig));
     const auth = getAuth(app);
     const db = getFirestore(app);
 
